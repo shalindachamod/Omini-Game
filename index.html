@@ -1663,6 +1663,7 @@
   const THEME_LABELS = { emerald: 'Emerald Green', blue: 'Royal Blue', maroon: 'Classic Maroon' };
   const STORAGE_KEY = 'omi_game_state_v3';
   const PEER_PREFIX = 'omi-sl-room-';
+  const ROOM_EXPIRY_MS = 10 * 60 * 1000; // Expire an empty room after 10 minutes.
   // PeerJS Cloud defaults are used for signaling.
   // Keep the official PeerJS STUN + TURN list so players behind NAT/firewalls
   // have a better chance of establishing a WebRTC data connection.
@@ -1865,7 +1866,8 @@
       peer: null,
       hostConn: null,
       conns: {},
-      inGame: false
+      inGame: false,
+      roomExpiryTimer: null
     }
   };
 
@@ -2191,7 +2193,34 @@
   }
 
   /* ---------- PeerJS 4-Device Networking ---------- */
+  function cancelRoomExpiryTimer() {
+    const timer = state.online.roomExpiryTimer;
+    if (timer !== null && timer !== undefined) {
+      clearTimeout(timer);
+      state.activeTimers = state.activeTimers.filter(id => id !== timer);
+      state.online.roomExpiryTimer = null;
+    }
+  }
+
+  function startRoomExpiryTimer(roomCode) {
+    cancelRoomExpiryTimer();
+    state.online.roomExpiryTimer = schedule(() => {
+      state.online.roomExpiryTimer = null;
+
+      // Only expire the room if it is still the same active host room,
+      // the game has not started, and no guest has successfully joined.
+      const hasJoinedGuest = Object.keys(state.online.conns).length > 0;
+      if (!state.online.active || !state.online.isHost || state.online.inGame || hasJoinedGuest) return;
+
+      const expiredCode = state.online.roomCode || roomCode;
+      destroyPeer();
+      setNetStatus(`Room (${expiredCode}) විනාඩි 10ක් ඇතුළත කිසිදු Guest කෙනෙක් Join නොකළ නිසා ස්වයංක්‍රීයව Expire කර වසා දැමුවා. අලුත් Room එකක් සාදන්න.`, 'err');
+      showToast('Room එක විනාඩි 10කට පසු Expire වුණා.', 3500);
+    }, ROOM_EXPIRY_MS);
+  }
+
   function destroyPeer() {
+    cancelRoomExpiryTimer();
     clearAllTimers();
     Object.values(state.online.conns).forEach(c => { try { c.close(); } catch {} });
     state.online.conns = {};
@@ -2312,8 +2341,9 @@
         el.roomCodeText.textContent = code;
         el.btnHostStartOnline.classList.remove('hidden');
         el.guestWaitNote.classList.add('hidden');
-        setNetStatus(`කාමරය සාර්ථකව සෑදුවා! Room Code: ${code} — අනෙක් ක්‍රීඩකයන් 3 දෙනාට දෙන්න. මෙම tab එක open කර තබන්න.`, 'ok');
+        setNetStatus(`කාමරය සාර්ථකව සෑදුවා! Room Code: ${code} — අනෙක් ක්‍රීඩකයන් 3 දෙනාට දෙන්න. Guest කෙනෙක් විනාඩි 10ක් ඇතුළත Join නොකළොත් Room එක Expire වෙනවා.`, 'ok');
         renderLobbySeats();
+        startRoomExpiryTimer(code);
       });
 
       peer.on('connection', conn => {
@@ -2471,6 +2501,8 @@
         return;
       }
       const cleanName = String(msg.name || `ක්‍රීඩක ${openSeat + 1}`).trim().slice(0, 12);
+      // The first successful guest JOIN keeps the room alive permanently.
+      cancelRoomExpiryTimer();
       state.online.conns[openSeat] = conn;
       conn._seat = openSeat;
       state.players[openSeat] = {
@@ -3178,7 +3210,12 @@
   el.btnCreateRoom.addEventListener('click', createOnlineRoom);
   el.btnJoinRoom.addEventListener('click', () => joinOnlineRoom());
   el.inpJoinCode.addEventListener('keydown', e => { if (e.key === 'Enter') joinOnlineRoom(); });
-  el.btnHostStartOnline.addEventListener('click', () => { if (isOnlineHost()) startNewMatch(); });
+  el.btnHostStartOnline.addEventListener('click', () => {
+    if (isOnlineHost()) {
+      cancelRoomExpiryTimer();
+      startNewMatch();
+    }
+  });
   el.btnLeaveRoom.addEventListener('click', destroyPeer);
   el.btnCopyCode.addEventListener('click', () => copyText(state.online.roomCode, 'Room Code Copy වුණා!'));
   el.btnCopyLink.addEventListener('click', () => {
