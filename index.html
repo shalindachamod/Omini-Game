@@ -1484,7 +1484,7 @@
       <div id="onlineLobby" class="hidden">
         <div class="section-label">කාමර කේතය (Room Code)</div>
         <div class="room-code-box">
-          <span class="room-code-text" id="roomCodeText">-----</span>
+          <span class="room-code-text" id="roomCodeText">------</span>
           <div class="copy-row">
             <button class="chip-btn" id="btnCopyCode">📋 Copy Code</button>
             <button class="chip-btn" id="btnCopyLink">🔗 Invite Link</button>
@@ -1663,6 +1663,26 @@
   const THEME_LABELS = { emerald: 'Emerald Green', blue: 'Royal Blue', maroon: 'Classic Maroon' };
   const STORAGE_KEY = 'omi_game_state_v3';
   const PEER_PREFIX = 'omi-sl-room-';
+  // PeerJS Cloud defaults are used for signaling.
+  // Keep the official PeerJS STUN + TURN list so players behind NAT/firewalls
+  // have a better chance of establishing a WebRTC data connection.
+  const PEER_CONFIG = {
+    debug: 2,
+    config: {
+      iceServers: [
+        { urls: 'stun:stun.l.google.com:19302' },
+        {
+          urls: [
+            'turn:eu-0.turn.peerjs.com:3478',
+            'turn:us-0.turn.peerjs.com:3478'
+          ],
+          username: 'peerjs',
+          credential: 'peerjsp'
+        }
+      ],
+      sdpSemantics: 'unified-plan'
+    }
+  };
 
   /* ---------- Audio (Web Audio API) ---------- */
   class SoundFX {
@@ -1953,9 +1973,10 @@
   }
 
   function makeRoomCode() {
+    // Six characters reduce the chance of a collision on the shared PeerJS Cloud.
     const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
     let code = '';
-    for (let i = 0; i < 5; i++) code += chars[Math.floor(Math.random() * chars.length)];
+    for (let i = 0; i < 6; i++) code += chars[Math.floor(Math.random() * chars.length)];
     return code;
   }
 
@@ -2206,20 +2227,40 @@
     }
   }
 
+  function peerErrorMessage(err, roomCode = '') {
+    const type = String(err && err.type ? err.type : 'unknown');
+    const messages = {
+      'unavailable-id': 'මෙම Room ID එක දැනටමත් භාවිතයේ පවතී. අලුත් කේතයක් සමඟ නැවත උත්සාහ කරමින් සිටී.',
+      'network': 'PeerJS signaling server එකට සම්බන්ධ විය නොහැක. Internet connection එක සහ network එකේ port 443 / WebSocket අවහිර කරලාදැයි පරීක්ෂා කරන්න.',
+      'server-error': 'PeerJS server එකෙන් පිළිතුරක් ලැබුණේ නැහැ. මිනිත්තු කිහිපයකින් නැවත උත්සාහ කරන්න.',
+      'socket-error': 'PeerJS WebSocket connection එක අසාර්ථකයි. VPN, Firewall හෝ Proxy එක පරීක්ෂා කරන්න.',
+      'socket-closed': 'PeerJS server connection එක අනපේක්ෂිතව වසා දැමුණා.',
+      'ssl-unavailable': 'PeerJS server එකේ SSL/TLS සම්බන්ධතාවය අසාර්ථකයි. Browser එක සහ HTTPS connection එක පරීක්ෂා කරන්න.',
+      'browser-incompatible': 'මෙම browser එක WebRTC සඳහා සහය නොදක්වයි. Chrome, Edge හෝ Firefox හි අලුත්ම version එක භාවිතා කරන්න.',
+      'invalid-id': 'Room ID එකේ format එක වැරදියි.',
+      'invalid-key': 'PeerJS server key එක පිළිගත්තේ නැහැ.',
+      'peer-unavailable': `Room (${roomCode}) හමු නොවුණා. Host කෙනා Room එක open කරගෙන සිටිනවාද සහ Room Code එක නිවැරදිදැයි පරීක්ෂා කරන්න.`,
+      'webrtc': 'WebRTC connection එක අසාර්ථකයි. Router, mobile network හෝ Firewall සීමාවක් විය හැක.'
+    };
+    const base = messages[type] || `PeerJS දෝෂය: ${type}`;
+    const detail = err && err.message ? `\nවිස්තරය: ${err.message}` : '';
+    return base + detail;
+  }
+
   function createOnlineRoom() {
     if (typeof Peer === 'undefined') {
-      setNetStatus('PeerJS load නොවීය. අන්තර්ජාල සම්බන්ධතාවය පරීක්ෂා කරන්න (නැතිනම් තනියම / Pass & Play භාවිතා කරන්න).', 'err');
+      setNetStatus('PeerJS load නොවීය. Internet connection එක පරීක්ෂා කර page එක නැවත load කරන්න.', 'err');
       return;
     }
+
     destroyPeer();
     state.online.myName = el.inpOnlineName.value.trim() || 'සත්කාරක';
     savePrefs();
 
-    const code = makeRoomCode();
-    state.online.roomCode = code;
     state.online.isHost = true;
     state.online.mySeat = 0;
     state.online.active = true;
+    state.online.inGame = false;
     state.mode = 'online';
 
     state.players = [
@@ -2229,81 +2270,191 @@
       { seat: 3, name: 'AI බටහිර', team: 1, isHuman: false, connected: false, hand: [] }
     ];
 
-    setNetStatus('කාමරය සාදමින් පවතී...', '');
-    const peer = new Peer(PEER_PREFIX + code, { debug: 0 });
-    state.online.peer = peer;
+    let collisionRetries = 0;
 
-    peer.on('open', () => {
-      el.onlineStartActions.classList.add('hidden');
-      el.onlineLobby.classList.remove('hidden');
-      el.roomCodeText.textContent = code;
-      el.btnHostStartOnline.classList.remove('hidden');
-      el.guestWaitNote.classList.add('hidden');
-      setNetStatus(`කාමරය සූදානම්! කේතය (${code}) අනෙක් 3 දෙනාට දෙන්න.`, 'ok');
-      renderLobbySeats();
-    });
+    const startHostAttempt = () => {
+      const code = makeRoomCode();
+      state.online.roomCode = code;
+      setNetStatus(`Room (${code}) සාදමින් PeerJS server එකට සම්බන්ධ වෙමින්...`, '');
 
-    peer.on('connection', conn => {
-      conn.on('open', () => {
-        conn.on('data', data => handleHostIncoming(conn, data));
+      let peer;
+      try {
+        peer = new Peer(PEER_PREFIX + code, PEER_CONFIG);
+      } catch (error) {
+        console.error('PeerJS host constructor error:', error);
+        state.online.active = false;
+        state.online.isHost = false;
+        setNetStatus(`Room එක සෑදීමට නොහැකි විය. ${error && error.message ? error.message : error}`, 'err');
+        return;
+      }
+
+      state.online.peer = peer;
+      let peerOpened = false;
+      const createTimeout = schedule(() => {
+        if (!peerOpened && state.online.peer === peer && state.online.active) {
+          setNetStatus('තත්පර 20ක් ඇතුළත PeerJS server එකෙන් පිළිතුරක් ලැබුණේ නැහැ. Internet / Firewall / VPN පරීක්ෂා කර නැවත උත්සාහ කරන්න.', 'err');
+          try { peer.destroy(); } catch (error) { console.warn(error); }
+          state.online.peer = null;
+          state.online.active = false;
+          state.online.isHost = false;
+        }
+      }, 20000);
+
+      peer.on('open', () => {
+        if (state.online.peer !== peer || !state.online.active) {
+          try { peer.destroy(); } catch {}
+          return;
+        }
+        peerOpened = true;
+        clearTimeout(createTimeout);
+        el.onlineStartActions.classList.add('hidden');
+        el.onlineLobby.classList.remove('hidden');
+        el.roomCodeText.textContent = code;
+        el.btnHostStartOnline.classList.remove('hidden');
+        el.guestWaitNote.classList.add('hidden');
+        setNetStatus(`කාමරය සාර්ථකව සෑදුවා! Room Code: ${code} — අනෙක් ක්‍රීඩකයන් 3 දෙනාට දෙන්න. මෙම tab එක open කර තබන්න.`, 'ok');
+        renderLobbySeats();
       });
-      conn.on('close', () => handleClientDisconnect(conn));
-      conn.on('error', () => handleClientDisconnect(conn));
-    });
 
-    peer.on('error', err => {
-      setNetStatus(`සම්බන්ධතා දෝෂයක්: ${err.type || 'unknown'}. නැවත උත්සාහ කරන්න.`, 'err');
-    });
+      peer.on('connection', conn => {
+        // Attach listeners immediately so no early data event is missed.
+        conn.on('data', data => handleHostIncoming(conn, data));
+        conn.on('close', () => handleClientDisconnect(conn));
+        conn.on('error', error => {
+          console.error('PeerJS guest connection error:', error);
+          handleClientDisconnect(conn);
+        });
+      });
+
+      peer.on('disconnected', () => {
+        if (state.online.peer === peer && !peer.destroyed && peer.disconnected) {
+          setNetStatus('Signaling server connection එක නැති වුණා. නැවත සම්බන්ධ වෙමින්...', '');
+          try { peer.reconnect(); }
+          catch (error) {
+            console.error('PeerJS host reconnect error:', error);
+            setNetStatus('Server එකට නැවත සම්බන්ධ වීමට නොහැකි විය. නැවත Room එකක් සාදන්න.', 'err');
+          }
+        }
+      });
+
+      peer.on('error', err => {
+        if (state.online.peer !== peer) return;
+        clearTimeout(createTimeout);
+        console.error('PeerJS host error:', err);
+
+        // A room ID can already be in use by another person on the shared cloud.
+        // Retry automatically with a fresh six-character code before showing an error.
+        if (!peerOpened && err && err.type === 'unavailable-id' && collisionRetries < 5) {
+          collisionRetries += 1;
+          try { peer.destroy(); } catch {}
+          state.online.peer = null;
+          setNetStatus('Room Code එක වෙනත් කෙනෙකු භාවිතා කරනවා. අලුත් කේතයකින් නැවත උත්සාහ කරමින්...', '');
+          schedule(startHostAttempt, 250);
+          return;
+        }
+
+        setNetStatus(peerErrorMessage(err, code), 'err');
+        if (!peerOpened) {
+          try { peer.destroy(); } catch {}
+          state.online.peer = null;
+          state.online.active = false;
+          state.online.isHost = false;
+        }
+      });
+    };
+
+    startHostAttempt();
   }
 
   function joinOnlineRoom(rawCode) {
     if (typeof Peer === 'undefined') {
-      setNetStatus('PeerJS load නොවීය. අන්තර්ජාල සම්බන්ධතාවය පරීක්ෂා කරන්න.', 'err');
+      setNetStatus('PeerJS load නොවීය. Internet connection එක පරීක්ෂා කරන්න.', 'err');
       return;
     }
-    const code = (rawCode || el.inpJoinCode.value || '').trim().toUpperCase();
-    if (code.length < 4) {
+
+    const code = (rawCode || el.inpJoinCode.value || '').replace(/[^A-Za-z0-9]/g, '').toUpperCase();
+    if (code.length < 4 || code.length > 6) {
       setNetStatus('කරුණාකර නිවැරදි Room Code එක ඇතුළත් කරන්න.', 'err');
       return;
     }
+
     destroyPeer();
     state.online.myName = el.inpOnlineName.value.trim() || 'ක්‍රීඩක';
     savePrefs();
-
     state.online.roomCode = code;
     state.online.isHost = false;
     state.online.active = true;
+    state.online.inGame = false;
     state.mode = 'online';
 
-    setNetStatus(`${code} කාමරයට සම්බන්ධ වෙමින්...`, '');
-    const peer = new Peer({ debug: 0 });
+    setNetStatus('1/2 PeerJS signaling server එකට සම්බන්ධ වෙමින්...', '');
+
+    let peer;
+    try {
+      peer = new Peer(PEER_CONFIG);
+    } catch (error) {
+      console.error('PeerJS guest constructor error:', error);
+      state.online.active = false;
+      setNetStatus(`සම්බන්ධ වීමට නොහැකි විය. ${error && error.message ? error.message : error}`, 'err');
+      return;
+    }
+
     state.online.peer = peer;
+    let peerOpened = false;
+    let conn = null;
 
     const failTimer = schedule(() => {
-      if (!state.online.hostConn || !state.online.hostConn.open) {
-        setNetStatus('කාමරය සොයාගත නොහැකි විය. කේතය පරීක්ෂා කර නැවත උත්සාහ කරන්න.', 'err');
+      if (!conn || !conn.open) {
+        const message = peerOpened
+          ? peerErrorMessage({ type: 'peer-unavailable' }, code)
+          : 'PeerJS server එකට සම්බන්ධ වීමට තත්පර 20ක් ගත වුණා. Internet / Firewall / VPN පරීක්ෂා කරන්න.';
+        setNetStatus(message, 'err');
       }
-    }, 12000);
+    }, 20000);
 
     peer.on('open', () => {
-      const conn = peer.connect(PEER_PREFIX + code, { reliable: true });
+      if (state.online.peer !== peer || !state.online.active) {
+        try { peer.destroy(); } catch {}
+        return;
+      }
+      peerOpened = true;
+      setNetStatus(`2/2 Room (${code}) සොයමින්...`, '');
+      conn = peer.connect(PEER_PREFIX + code, { reliable: true, serialization: 'json' });
       state.online.hostConn = conn;
+
       conn.on('open', () => {
         clearTimeout(failTimer);
         conn.send({ type: 'JOIN', name: state.online.myName });
+        setNetStatus('Host වෙත Join request එක යැව්වා. පිළිතුර බලාපොරොත්තු වන්න...', '');
       });
       conn.on('data', data => handleGuestIncoming(data));
       conn.on('close', () => {
         if (state.online.active) {
           showToast('සත්කාරකයා සමඟ සම්බන්ධතාවය විසන්ධි විය.');
-          setNetStatus('Host විසන්ධි විය. නැවත මුල් මෙනුවට යන්න.', 'err');
+          setNetStatus('Host විසන්ධි විය. නැවත මුල් මෙනුවට ගොස් උත්සාහ කරන්න.', 'err');
         }
       });
-      conn.on('error', () => setNetStatus('සම්බන්ධ වීමට නොහැකි විය.', 'err'));
+      conn.on('error', err => {
+        clearTimeout(failTimer);
+        console.error('PeerJS guest data connection error:', err);
+        setNetStatus(peerErrorMessage(err, code), 'err');
+      });
+    });
+
+    peer.on('disconnected', () => {
+      if (state.online.peer === peer && !peer.destroyed && peer.disconnected) {
+        try { peer.reconnect(); }
+        catch (error) {
+          console.error('PeerJS guest reconnect error:', error);
+          setNetStatus('Signaling server එකට නැවත සම්බන්ධ වීමට නොහැකි විය.', 'err');
+        }
+      }
     });
 
     peer.on('error', err => {
-      setNetStatus(`දෝෂය: ${err.type === 'peer-unavailable' ? 'කාමරය හමු නොවීය' : err.type}`, 'err');
+      clearTimeout(failTimer);
+      console.error('PeerJS guest error:', err);
+      setNetStatus(peerErrorMessage(err, code), 'err');
     });
   }
 
@@ -2314,7 +2465,7 @@
         conn.send({ type: 'ERROR', message: 'ක්‍රීඩාව දැනටමත් ආරම්භ වී ඇත.' });
         return;
       }
-      const openSeat = [1, 2, 3].find(s => !state.players[s].isHuman || !state.online.conns[s]);
+      const openSeat = [1, 2, 3].find(s => !state.online.conns[s]);
       if (openSeat === undefined) {
         conn.send({ type: 'ERROR', message: 'කාමරය පිරී ඇත (උපරිම 4 දෙනෙක්).' });
         return;
