@@ -2,7 +2,7 @@
 <html lang="si">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>ඕමි (Omi) — 4-Device Online & Single Player</title>
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script>
 <style>
@@ -678,12 +678,6 @@
     filter: drop-shadow(0 2px 3px rgba(0,0,0,0.12));
   }
 
-  .court-emblem {
-    font-size: 15px;
-    line-height: 1;
-    margin-bottom: -2px;
-  }
-
   .court-label {
     font-size: 9px;
     font-weight: 900;
@@ -1276,7 +1270,6 @@
     .card-suit-sm { font-size: 10.5px; }
     .card-center-suit { font-size: 24px; }
     .card.ace-card .card-center-suit { font-size: 31px; }
-    .court-emblem { font-size: 12px; }
     .court-label { font-size: 8px; }
 
     .card.trick-card { width: 52px; height: 76px; }
@@ -1288,6 +1281,2033 @@
     .names-grid, .lobby-seats, .last-trick-grid { grid-template-columns: 1fr; }
     .room-code-box { flex-direction: column; align-items: flex-start; }
   }
+
+  /* =========================================================
+     MOBILE-FIRST RESPONSIVE LAYOUT
+     Tuned for compact/older phones as well as modern devices.
+     ========================================================= */
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    overscroll-behavior: none;
+  }
+
+  body {
+    overscroll-behavior: none;
+    -webkit-touch-callout: none;
+  }
+
+  button, .card, .react-btn, .icon-btn, .choice-btn, .chip-btn {
+    touch-action: manipulation;
+  }
+
+  .app-shell {
+    height: 100vh; /* Fallback for older mobile browsers */
+    min-height: 100vh;
+  }
+
+  @supports (height: 100svh) {
+    .app-shell { height: 100svh; min-height: 100svh; }
+  }
+
+  @supports (height: 100dvh) {
+    .app-shell { height: 100dvh; min-height: 100dvh; }
+  }
+
+  .overlay {
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+  }
+
+  .modal {
+    max-height: 92vh;
+    max-height: 92dvh;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+  }
+
+  @media (max-width: 640px) {
+    /* Compact two-row header: game title/score, then large touch controls. */
+    .topbar {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-areas: "brand score" "actions actions";
+      align-items: center;
+      gap: 5px 8px;
+      padding: calc(6px + env(safe-area-inset-top, 0px)) 9px 7px;
+    }
+
+    .brand { grid-area: brand; gap: 7px; min-width: 0; }
+    .brand-badge { width: 29px; height: 29px; border-radius: 9px; font-size: 15px; }
+    .brand-title { display: block; font-size: 13px; }
+    .brand-sub { display: none; }
+
+    .scoreboard-wrap {
+      grid-area: score;
+      justify-self: end;
+      gap: 0;
+    }
+    .scoreboard { padding: 4px 8px; gap: 5px; }
+    .score-pill { gap: 3px; font-size: 10px; }
+    .score-num { font-size: 13px; }
+    .tricks-mini, .token-strip { display: none; }
+
+    .top-actions {
+      grid-area: actions;
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      width: 100%;
+      gap: 5px;
+    }
+    .icon-btn {
+      width: 100%;
+      min-width: 0;
+      height: 37px;
+      padding: 0 3px;
+      border-radius: 10px;
+      font-size: 13px;
+    }
+    .icon-btn.active-toggle { font-size: 10px; }
+
+    /* Keep the complete card table inside narrow portrait screens. */
+    .table-stage {
+      grid-template-columns: 46px minmax(0, 1fr) 46px;
+      grid-template-rows: minmax(40px, auto) minmax(0, 1fr) auto;
+      gap: 3px;
+      padding: 4px 3px calc(4px + env(safe-area-inset-bottom, 0px));
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .table-oval { inset: 7px 5px 9px; border-width: 6px; }
+    .seat-north { padding-top: 2px; gap: 2px; }
+    .seat-south { gap: 4px; padding-bottom: 0; }
+    .seat-west, .seat-east { gap: 4px; overflow: hidden; }
+
+    .player-badge { padding: 4px 6px; gap: 4px; max-width: 100%; }
+    .avatar { width: 20px; height: 20px; font-size: 10px; }
+    .p-name { max-width: 54px; font-size: 10px; }
+    .p-meta { font-size: 8.5px; }
+
+    .seat-west .player-badge,
+    .seat-east .player-badge {
+      width: 100%;
+      max-width: 46px;
+      min-height: 54px;
+      flex-direction: column;
+      justify-content: center;
+      text-align: center;
+      border-radius: 12px;
+      padding: 5px 2px;
+      gap: 3px;
+    }
+    .seat-west .p-info,
+    .seat-east .p-info { max-width: 100%; align-items: center; }
+    .seat-west .p-name,
+    .seat-east .p-name { max-width: 42px; font-size: 9px; }
+    .seat-west .p-meta,
+    .seat-east .p-meta { font-size: 8px; }
+
+    .opp-cards.vertical { width: 100%; }
+    .opp-cards.vertical .mini-back {
+      width: 22px;
+      height: 15px;
+      margin-top: -9px;
+      border-width: 1px;
+    }
+
+    .center-zone { min-width: 0; width: 100%; }
+    .trick-arena {
+      width: 100%;
+      max-width: 220px;
+      height: 170px;
+      height: clamp(138px, 27vh, 184px);
+    }
+    .trick-slot.north { top: 5px; }
+    .trick-slot.south { bottom: 5px; }
+    .trick-slot.west { left: 4px; }
+    .trick-slot.east { right: 4px; }
+    .card.trick-card { width: 46px; height: 66px; border-radius: 7px; }
+    .card.trick-card .card-rank { font-size: 10px; }
+    .card.trick-card .card-suit-sm { font-size: 9px; }
+    .card.trick-card .card-center-suit { font-size: 21px; }
+    .trump-floating { top: 0; gap: 4px; padding: 3px 8px; font-size: 9.5px; }
+    .trump-symbol { width: 18px; height: 18px; font-size: 13px; }
+    .status-banner {
+      bottom: 0;
+      max-width: calc(100% - 6px);
+      padding: 3px 8px;
+      font-size: 9px;
+    }
+
+    .hand-controls-row {
+      width: 100%;
+      justify-content: space-between;
+      gap: 4px;
+      padding: 0 2px;
+    }
+    .hand-controls-row > .player-badge { max-width: 42%; }
+    .hand-controls-row .p-name { max-width: 70px; }
+    .turn-prompt-pill {
+      max-width: 43%;
+      padding: 4px 7px;
+      font-size: 9.5px;
+      text-align: center;
+      white-space: normal;
+    }
+    .react-bar { gap: 1px; padding: 2px; }
+    .react-btn {
+      width: 27px;
+      height: 27px;
+      display: grid;
+      place-items: center;
+      padding: 0;
+      font-size: 14px;
+    }
+
+    .hand-tray {
+      width: 100%;
+      min-height: 82px;
+      padding: 8px 0 3px;
+      justify-content: flex-start;
+      overflow-x: auto;
+      overflow-y: hidden;
+      -webkit-overflow-scrolling: touch;
+    }
+    .hand-cards { padding: 0 10px; margin: 0 auto; }
+    .hand-cards .card {
+      width: 50px;
+      height: 73px;
+      margin-left: -14px;
+      border-radius: 8px;
+      padding: 3px;
+    }
+    .hand-cards .card:first-child { margin-left: 0; }
+    .hand-cards .card-rank { font-size: 10.5px; }
+    .hand-cards .card-suit-sm { font-size: 9.5px; }
+    .hand-cards .card-center-suit { font-size: 22px; }
+    .hand-cards .card.ace-card .card-center-suit { font-size: 28px; }
+    .hand-cards .court-label { font-size: 7px; }
+
+    /* Modals and forms remain scrollable and easy to tap. */
+    .overlay {
+      align-items: center;
+      padding: 12px;
+      padding-top: max(12px, env(safe-area-inset-top, 0px));
+      padding-bottom: max(12px, env(safe-area-inset-bottom, 0px));
+    }
+    .modal {
+      width: 100%;
+      max-width: 480px;
+      max-height: calc(100vh - 24px);
+      max-height: calc(100dvh - 24px);
+      padding: 16px;
+      border-radius: 18px;
+    }
+    .modal-logo { font-size: 22px; }
+    .modal-sub { font-size: 12px; }
+    .seg-grid { gap: 6px; }
+    .choice-btn { min-height: 46px; padding: 8px 5px; }
+    .names-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .lobby-seats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+    .last-trick-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .lobby-seat { padding: 8px; }
+    .lobby-seat-top { gap: 4px; font-size: 9px; }
+    .lobby-seat-name { font-size: 12px; }
+    .room-code-box { flex-direction: column; align-items: center; gap: 8px; padding: 10px; }
+    .room-code-text { font-size: 25px; }
+    .copy-row { width: 100%; justify-content: center; }
+    .chip-btn { min-height: 38px; }
+    .room-input, .name-field input { min-height: 44px; font-size: 16px; }
+    .join-row { align-items: stretch; }
+    .join-row .chip-btn { min-height: 44px; }
+    .primary-btn, .secondary-btn { min-height: 44px; }
+    .net-status { overflow-wrap: anywhere; }
+    .caller-preview-hand .card { width: 52px; height: 76px; }
+
+    .toast {
+      top: calc(7px + env(safe-area-inset-top, 0px));
+      max-width: 94vw;
+      white-space: normal;
+      text-align: center;
+      line-height: 1.35;
+    }
+  }
+
+  /* Very narrow / compact older phones (320–360 CSS px). */
+  @media (max-width: 360px) {
+    .topbar { padding-left: 7px; padding-right: 7px; gap: 4px 6px; }
+    .brand-badge { width: 27px; height: 27px; }
+    .brand-title { font-size: 12px; }
+    .top-actions { gap: 4px; }
+    .icon-btn { height: 35px; font-size: 12px; }
+    .table-stage { grid-template-columns: 40px minmax(0, 1fr) 40px; }
+    .seat-west .player-badge, .seat-east .player-badge { max-width: 40px; }
+    .seat-west .p-name, .seat-east .p-name { max-width: 36px; font-size: 8px; }
+    .trick-arena { max-width: 190px; height: 148px; height: clamp(128px, 25vh, 160px); }
+    .card.trick-card { width: 42px; height: 61px; }
+    .hand-tray { min-height: 76px; padding-top: 6px; }
+    .hand-cards .card { width: 46px; height: 68px; margin-left: -13px; }
+    .hand-cards .card:first-child { margin-left: 0; }
+    .hand-cards .card-center-suit { font-size: 20px; }
+    .hand-controls-row > .player-badge { max-width: 40%; }
+    .react-btn { width: 25px; height: 26px; font-size: 13px; }
+    .turn-prompt-pill { font-size: 8.5px; padding: 4px 5px; }
+    .modal { padding: 14px; }
+    .lobby-seat-top { font-size: 8px; }
+    .lobby-seat-name { font-size: 11px; }
+  }
+
+  /* Short portrait screens: save vertical space without hiding controls. */
+  @media (max-width: 640px) and (max-height: 600px) and (orientation: portrait) {
+    .topbar { gap: 3px 6px; padding-top: calc(4px + env(safe-area-inset-top, 0px)); padding-bottom: 5px; }
+    .brand-badge { width: 25px; height: 25px; }
+    .top-actions { gap: 4px; }
+    .icon-btn { height: 32px; }
+    .table-stage { grid-template-rows: minmax(34px, auto) minmax(0, 1fr) auto; }
+    .trick-arena { height: 138px; height: clamp(112px, 23vh, 145px); }
+    .hand-tray { min-height: 70px; padding-top: 4px; }
+    .hand-cards .card { height: 64px; }
+    .seat-south { gap: 2px; }
+  }
+
+  /* Landscape phones: use the available width and a single compact toolbar. */
+  @media (max-width: 900px) and (max-height: 520px) and (orientation: landscape) {
+    .topbar {
+      display: flex;
+      flex-wrap: nowrap;
+      gap: 5px;
+      padding: calc(3px + env(safe-area-inset-top, 0px)) 6px 3px;
+    }
+    .brand { flex: 0 1 auto; gap: 5px; }
+    .brand-badge { width: 25px; height: 25px; font-size: 13px; }
+    .brand-title { display: block; font-size: 11px; }
+    .brand-sub, .tricks-mini, .token-strip { display: none; }
+    .scoreboard-wrap { flex: 0 0 auto; margin-left: auto; }
+    .scoreboard { padding: 2px 5px; gap: 3px; }
+    .score-pill { font-size: 9px; gap: 2px; }
+    .score-num { font-size: 11px; }
+    .top-actions { display: flex; width: auto; gap: 3px; }
+    .icon-btn { width: auto; min-width: 28px; height: 29px; padding: 0 4px; font-size: 11px; }
+
+    .table-stage {
+      grid-template-columns: 48px minmax(0, 1fr) 48px;
+      grid-template-rows: minmax(30px, auto) minmax(0, 1fr) auto;
+      gap: 2px;
+      padding: 2px 4px calc(2px + env(safe-area-inset-bottom, 0px));
+    }
+    .table-oval { inset: 4px 5px 5px; border-width: 5px; }
+    .seat-north { padding-top: 0; gap: 1px; }
+    .seat-south { gap: 2px; padding-bottom: 0; }
+    .player-badge { padding: 2px 5px; gap: 3px; }
+    .avatar { width: 18px; height: 18px; font-size: 9px; }
+    .p-name { font-size: 9px; max-width: 50px; }
+    .p-meta { font-size: 7.5px; }
+    .seat-west .player-badge, .seat-east .player-badge { min-height: 42px; max-width: 44px; padding: 3px 1px; }
+    .seat-west .p-name, .seat-east .p-name { font-size: 8px; }
+    .opp-cards.vertical .mini-back { width: 19px; height: 13px; margin-top: -8px; }
+    .center-zone { min-height: 0; }
+    .trick-arena { width: 100%; max-width: 190px; height: 126px; }
+    .card.trick-card { width: 39px; height: 57px; }
+    .card.trick-card .card-center-suit { font-size: 18px; }
+    .trump-floating { top: -1px; font-size: 8px; padding: 2px 6px; }
+    .trump-symbol { width: 15px; height: 15px; font-size: 11px; }
+    .status-banner { bottom: -1px; font-size: 8px; padding: 2px 6px; }
+    .hand-controls-row { gap: 3px; }
+    .hand-controls-row > .player-badge { max-width: 36%; }
+    .turn-prompt-pill { font-size: 8px; padding: 3px 5px; }
+    .react-bar { padding: 1px; }
+    .react-btn { width: 22px; height: 22px; font-size: 11px; }
+    .hand-tray { min-height: 65px; padding: 3px 0 1px; }
+    .hand-cards { padding: 0 8px; }
+    .hand-cards .card { width: 40px; height: 58px; margin-left: -12px; padding: 2px; }
+    .hand-cards .card:first-child { margin-left: 0; }
+    .hand-cards .card-rank { font-size: 9px; }
+    .hand-cards .card-suit-sm { font-size: 8px; }
+    .hand-cards .card-center-suit { font-size: 17px; }
+    .hand-cards .card.ace-card .card-center-suit { font-size: 22px; }
+    .hand-cards .court-label { font-size: 6px; }
+    .overlay { padding: 8px; }
+    .modal { max-height: calc(100vh - 16px); max-height: calc(100dvh - 16px); padding: 12px; }
+  }
+
+  /* =========================================================
+     OMI UI V2 — Phase 1: desktop / laptop landscape layout.
+     Existing phone and portrait-tablet styles remain unchanged.
+     No game logic, event handlers, or game rules are changed.
+     ========================================================= */
+  @media (min-width: 1024px) and (min-height: 540px) and (orientation: landscape) {
+    .app-shell {
+      --v2-hand-h: clamp(90px, 14.1vh, 120px);
+      --v2-trick-h: clamp(64px, 11vh, 104px);
+      background: radial-gradient(ellipse at 50% 45%,
+        var(--felt-mid) 0%, var(--felt-edge) 82%);
+    }
+
+    /* Balanced, centered scoreboard; controls always stay accessible. */
+    .topbar {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      gap: 20px;
+      padding: 9px clamp(20px, 2.5vw, 44px);
+      min-height: 62px;
+      background: rgba(5, 15, 11, .94);
+      border-bottom: 1px solid rgba(245, 202, 126, .22);
+      box-shadow: 0 5px 20px rgba(0,0,0,.13);
+    }
+    .brand { gap: 11px; }
+    .brand-badge { width: 40px; height: 40px; border-radius: 12px; font-size: 21px; }
+    .brand-title { font-size: 17px; line-height: 1.2; }
+    .brand-sub { font-size: 11px; line-height: 1.55; opacity: .88; }
+    .scoreboard-wrap { justify-self: center; gap: 5px; }
+    .scoreboard {
+      padding: 6px 13px;
+      gap: 10px;
+      background: rgba(255,255,255,.045);
+      border-radius: 12px;
+    }
+    .score-pill { font-size: 12px; gap: 6px; }
+    .score-num { font-size: 17px; font-variant-numeric: tabular-nums; }
+    .score-divider { font-size: 14px; }
+    .tricks-mini { font-size: 11px; padding: 3px 8px; }
+    .tok { width: 6px; height: 6px; }
+    .top-actions { justify-self: end; gap: 6px; }
+    .icon-btn { min-width: 38px; height: 38px; font-size: 15px; border-radius: 9px; }
+    .icon-btn.active-toggle { font-size: 11px; }
+
+    /* Game surface and hand dock are independent visual areas. */
+    .table-stage {
+      flex: 1 1 auto;
+      width: min(calc(100% - 48px), 1320px);
+      max-width: none;
+      max-height: 900px;
+      margin: auto;
+      padding: 16px 0 14px;
+      grid-template-columns: minmax(158px, 19%) minmax(0, 1fr) minmax(158px, 19%);
+      grid-template-rows: auto minmax(0, 1fr) auto;
+      column-gap: 12px;
+      row-gap: 10px;
+    }
+    .table-oval {
+      grid-row: 1 / 3;
+      grid-column: 1 / -1;
+      inset: 0;
+      border-radius: clamp(100px, 14vw, 230px);
+      border-width: 8px;
+      background:
+        radial-gradient(ellipse at 50% 45%, var(--felt-center) 0%, var(--felt-mid) 63%, var(--felt-edge) 110%) padding-box,
+        linear-gradient(148deg, #b38549 0%, var(--wood-1) 16%, var(--wood-2) 70%, #8f6238 100%) border-box;
+      box-shadow: 0 14px 36px rgba(0,0,0,.31),
+        inset 0 0 0 1px rgba(240,203,131,.44),
+        inset 0 0 42px rgba(0,0,0,.24);
+    }
+    .table-oval::before {
+      content: "";
+      position: absolute;
+      inset: 9px;
+      border: 1px solid rgba(241,222,174,.14);
+      border-radius: inherit;
+      pointer-events: none;
+    }
+
+    .seat-north { gap: 5px; padding-top: 18px; }
+    .seat-west, .seat-east { gap: 9px; align-self: center; min-width: 0; }
+    .seat-west { margin-left: 21px; }
+    .seat-east { margin-right: 21px; }
+    .player-badge {
+      gap: 8px;
+      border-radius: 11px;
+      border-width: 1px;
+      padding: 7px 10px;
+      background: var(--glass);
+      box-shadow: 0 4px 10px rgba(0,0,0,.16);
+    }
+    .avatar { width: 30px; height: 30px; font-size: 14px; }
+    .p-info { line-height: 1.26; }
+    .p-name { font-size: 13px; max-width: 146px; }
+    .p-meta { font-size: 11px; }
+    .role-chip { font-size: 10px; padding: 2px 6px; }
+    .player-badge.active-turn {
+      animation: none;
+      transform: none;
+      border-color: var(--gold);
+      box-shadow: 0 0 0 2px rgba(245,158,11,.18), 0 4px 14px rgba(0,0,0,.21);
+    }
+    .opp-cards { height: 29px; }
+    .mini-back { width: 22px; height: 30px; margin-left: -10px; }
+    .mini-back:first-child { margin-left: 0; }
+    .opp-cards.vertical .mini-back { width: 30px; height: 21px; margin-top: -12px; }
+    .opp-cards.vertical .mini-back:first-child { margin-top: 0; }
+
+    /* Keep trump, all four trick slots and status separated. */
+    .center-zone {
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr) auto;
+      justify-items: center;
+      align-items: center;
+      gap: 8px;
+      padding: 0 0 13px;
+      min-width: 0;
+    }
+    .trump-floating {
+      position: relative;
+      top: auto; left: auto;
+      transform: none;
+      align-self: center;
+      padding: 6px 12px;
+      gap: 7px;
+      font-size: 12px;
+      border-radius: 10px;
+      box-shadow: 0 3px 10px rgba(0,0,0,.17);
+    }
+    #trumpDisplay { display: inline-flex; align-items: center; gap: 6px; }
+    .trump-symbol { width: 23px; height: 23px; font-size: 16px; }
+    .trick-arena {
+      width: min(100%, 340px);
+      height: 100%;
+      max-height: 254px;
+      min-height: 0;
+    }
+    .trick-slot.north { top: 0; }
+    .trick-slot.south { bottom: 0; }
+    .trick-slot.west { left: 8px; }
+    .trick-slot.east { right: 8px; }
+    .card.trick-card {
+      height: var(--v2-trick-h);
+      width: calc(var(--v2-trick-h) * .704);
+      border-radius: 9px;
+    }
+    .status-banner {
+      position: relative;
+      bottom: auto; left: auto; transform: none;
+      font-size: 11.5px;
+      padding: 5px 13px;
+      max-width: 100%;
+      background: rgba(5,16,10,.54);
+      box-shadow: none;
+      line-height: 1.35;
+    }
+
+    .seat-south {
+      width: min(100%, 810px);
+      justify-self: center;
+      justify-content: flex-start;
+      gap: 0;
+      padding: 9px 16px 2px;
+      background: linear-gradient(160deg, rgba(15,25,19,.87), rgba(5,15,11,.9));
+      border: 1px solid rgba(230,225,194,.18);
+      border-radius: 18px;
+      box-shadow: 0 8px 24px rgba(0,0,0,.27);
+    }
+    .hand-controls-row {
+      display: flex;
+      min-height: 42px;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: nowrap;
+      position: relative;
+    }
+    .hand-controls-row > .player-badge { flex: 0 1 auto; min-width: 0; max-width: 29%; }
+    .turn-prompt-pill {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      max-width: 43%;
+      font-size: 12px;
+      text-align: center;
+      line-height: 1.4;
+      border-radius: 8px;
+      padding: 5px 11px;
+    }
+    .react-bar { border-radius: 10px; padding: 3px 5px; }
+    .react-btn { width: 31px; height: 31px; padding: 0; font-size: 16px; }
+    .hand-tray {
+      min-height: 0;
+      padding: 30px 20px 20px;
+      overflow: visible;
+      justify-content: center;
+    }
+    .hand-cards { padding: 0; }
+    .hand-cards .card {
+      height: var(--v2-hand-h);
+      width: calc(var(--v2-hand-h) * .704);
+      margin-left: -8px;
+      transform-origin: center 105%;
+      transform: translateY(calc(var(--arc-y, 0px) * .35)) rotate(calc(var(--arc-rot, 0deg) * .48));
+    }
+    .hand-cards .card:first-child { margin-left: 0; }
+    .hand-cards .card.disabled {
+      filter: brightness(.78) saturate(.85);
+      transform: translateY(calc(var(--arc-y, 0px) * .35 + 3px)) rotate(calc(var(--arc-rot, 0deg) * .48));
+    }
+    .hand-cards .card.playable:hover {
+      transform: translateY(-15px) rotate(0deg) scale(1.045);
+    }
+    .hand-cards .card.selected-lift {
+      transform: translateY(-22px) rotate(0deg) scale(1.045) !important;
+      box-shadow: 0 9px 20px rgba(0,0,0,.38), 0 0 0 2px var(--gold) !important;
+    }
+    .hand-cards .card-rank { font-size: clamp(13px, 1.8vh, 17px); }
+    .hand-cards .card-suit-sm { font-size: clamp(11px, 1.5vh, 14px); }
+    .hand-cards .card-center-suit { font-size: clamp(27px, 4.6vh, 38px); }
+    .hand-cards .card.ace-card .card-center-suit { font-size: clamp(34px, 5.5vh, 48px); }
+    .hand-cards .card:focus-visible, .icon-btn:focus-visible, .react-btn:focus-visible {
+      outline: 2px solid var(--gold-light); outline-offset: 3px;
+    }
+  }
+
+  /* Compact laptop screens: retain safe space for all four trick cards. */
+  @media (min-width: 1024px) and (min-height: 540px) and (max-height: 690px) and (orientation: landscape) {
+    .app-shell {
+      --v2-hand-h: clamp(76px, 13.2vh, 98px);
+      --v2-trick-h: clamp(51px, 9.6vh, 70px);
+    }
+    .topbar { min-height: 52px; padding-top: 5px; padding-bottom: 5px; }
+    .brand-badge { width: 34px; height: 34px; font-size: 18px; }
+    .icon-btn { height: 34px; min-width: 34px; }
+    .table-stage { padding-top: 10px; padding-bottom: 9px; row-gap: 6px; }
+    .seat-north { padding-top: 12px; gap: 3px; }
+    .player-badge { padding: 5px 8px; }
+    .avatar { width: 26px; height: 26px; font-size: 12px; }
+    .p-name { font-size: 12px; }
+    .p-meta { font-size: 10px; }
+    .opp-cards { height: 23px; }
+    .mini-back { width: 18px; height: 24px; margin-left: -9px; }
+    .mini-back:first-child { margin-left: 0; }
+    .center-zone { gap: 4px; padding-bottom: 8px; }
+    .trump-floating { padding: 4px 9px; font-size: 11px; }
+    .trump-symbol { height: 19px; width: 19px; font-size: 14px; }
+    .status-banner { padding: 3px 10px; font-size: 10.5px; }
+    .seat-south { padding: 5px 15px 0; border-radius: 14px; }
+    .hand-controls-row { min-height: 36px; }
+    .hand-tray { padding-top: 27px; padding-bottom: 13px; }
+    .react-btn { width: 27px; height: 27px; font-size: 14px; }
+  }
+
+  /* OMI UI V2.1 — larger, cleaner played cards (desktop only). */
+  @media (min-width: 1024px) and (min-height: 540px) and (orientation: landscape) {
+    .trick-arena {
+      width: min(100%, 320px);
+      max-height: 268px;
+      container-type: size;
+      container-name: trick-area;
+    }
+    .trick-arena .card.trick-card {
+      /* Viewport fallback for engines without container length units. */
+      --played-h: clamp(68px, 13vh, 112px);
+      height: var(--played-h);
+      width: calc(var(--played-h) * .704);
+      padding: clamp(3px, calc(var(--played-h) * .045), 5px);
+      border-radius: clamp(6px, calc(var(--played-h) * .085), 10px);
+      border: 1px solid #ded2b6;
+      background: linear-gradient(145deg, #fffefb, #fffdf4 70%, #f2e9d8);
+      box-shadow: 0 5px 16px rgba(0,0,0,.33);
+    }
+    @supports (height: 1cqh) {
+      .trick-arena .card.trick-card {
+        /* Two opposite cards share the arena height with a visible gap.
+           West/east stay outside the center pair on their original slots. */
+        --played-h: min(118px, 45.5cqh);
+      }
+    }
+    .trick-arena .card.trick-card::before {
+      inset: clamp(3px, calc(var(--played-h) * .042), 5px);
+      border-color: rgba(165,124,57,.22);
+      border-radius: 5px;
+      background: none;
+    }
+    .trick-arena .trick-card .card-corner {
+      width: max-content;
+      min-width: 12px;
+      line-height: .96;
+    }
+    .trick-arena .trick-card .card-rank {
+      font-size: clamp(10px, calc(var(--played-h) * .155), 19px);
+      letter-spacing: -.25px;
+    }
+    .trick-arena .trick-card .card-suit-sm {
+      font-size: clamp(9px, calc(var(--played-h) * .125), 15px);
+    }
+    .trick-arena .trick-card .card-center-suit {
+      font-size: clamp(20px, calc(var(--played-h) * .345), 41px);
+      opacity: 1;
+    }
+    .trick-arena .trick-card.ace-card .card-center-suit {
+      font-size: clamp(25px, calc(var(--played-h) * .43), 48px);
+    }
+    .trick-arena .trick-card .court-label {
+      /* The corner ranks already identify J/Q/K; remove cramped labels. */
+      display: none;
+    }
+    .trick-arena .trick-card.is-trump-card::after {
+      top: 4px;
+      right: 5px;
+      font-size: clamp(9px, calc(var(--played-h) * .105), 12px);
+    }
+    .trick-slot.north { top: 0; }
+    .trick-slot.south { bottom: 0; }
+    .trick-slot.west { left: 4px; }
+    .trick-slot.east { right: 4px; }
+  }
+
+  /* =========================================================
+     OMI UI V2.4 — Phase 2: mobile portrait, enlarged trick area.
+     Desktop and tablet styles retain their previous appearance.
+     ========================================================= */
+  .mobile-controls-toggle, .mobile-react-toggle { display: none; }
+
+  @media (max-width: 640px) and (orientation: portrait) {
+    .app-shell {
+      --phone-hand-w: clamp(45px, 15.7vw, 68px);
+      --phone-hand-h: calc(var(--phone-hand-w) / .704);
+      --phone-hand-overlap: max(0px, calc((8 * var(--phone-hand-w) -
+        (100vw - 40px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px))) / 7));
+      --phone-side-w: clamp(52px, 17vw, 70px);
+      background: radial-gradient(ellipse at 50% 45%, var(--felt-mid), var(--felt-edge) 83%);
+    }
+
+    /* Single compact header with the round score and accessible controls. */
+    .topbar {
+      position: relative;
+      z-index: 20;
+      display: grid;
+      grid-template-areas: "brand score controls";
+      grid-template-columns: minmax(0, 1fr) auto 42px;
+      align-items: center;
+      padding: calc(6px + env(safe-area-inset-top, 0px))
+        max(9px, env(safe-area-inset-right, 0px)) 6px
+        max(9px, env(safe-area-inset-left, 0px));
+      gap: 8px;
+      min-height: 54px;
+      background: rgba(5,15,10,.96);
+      border-bottom: 1px solid rgba(245,202,126,.2);
+    }
+    .brand { grid-area: brand; gap: 7px; }
+    .brand-badge { width: 33px; height: 33px; border-radius: 10px; font-size: 17px; }
+    .brand-text { min-width: 0; }
+    .brand-title { display: block; font-size: 13px; line-height: 1.3; }
+    .brand-sub { display: none; }
+    .scoreboard-wrap { grid-area: score; justify-self: end; }
+    .scoreboard {
+      display: grid;
+      grid-template-columns: auto auto auto;
+      gap: 1px 6px;
+      padding: 3px 8px;
+      border-radius: 10px;
+    }
+    .score-pill { font-size: 10px; gap: 3px; }
+    .score-num { font-size: 14px; font-variant-numeric: tabular-nums; }
+    .tricks-mini {
+      display: block; grid-column: 1 / -1;
+      padding: 0; border: 0; background: none;
+      font-size: 9px; line-height: 1.25;
+      text-align: center;
+    }
+    .token-strip { display: none; }
+    .topbar .mobile-controls-toggle {
+      display: grid;
+      grid-area: controls;
+      place-items: center;
+      width: 42px;
+      height: 42px;
+      min-width: 42px;
+      padding: 0;
+      font-size: 24px;
+      line-height: 1;
+    }
+    .mobile-controls-toggle[aria-expanded="true"],
+    .mobile-react-toggle[aria-expanded="true"] {
+      border-color: var(--gold);
+      background: rgba(245,158,11,.17);
+    }
+    .topbar .top-actions {
+      grid-area: auto;
+      display: none;
+      position: absolute;
+      top: calc(100% + 6px);
+      right: max(8px, env(safe-area-inset-right, 0px));
+      width: min(246px, calc(100vw - 20px));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+      padding: 8px;
+      background: #10251a;
+      border: 1px solid rgba(237,205,130,.38);
+      border-radius: 12px;
+      box-shadow: 0 12px 30px rgba(0,0,0,.48);
+      z-index: 30;
+    }
+    .topbar.mobile-actions-open .top-actions { display: grid; }
+    .topbar .top-actions .icon-btn {
+      width: 100%;
+      min-width: 0;
+      height: 44px;
+      padding: 0 4px;
+      font-size: 15px;
+    }
+    .topbar .top-actions .icon-btn.active-toggle { font-size: 11px; }
+
+    /* Fit short phones and prevent a stretched table on taller displays. */
+    .table-stage {
+      flex: 1 1 auto;
+      width: 100%;
+      max-width: 640px;
+      max-height: min(840px, calc(100vw * 2));
+      margin: auto;
+      padding: 8px max(7px, env(safe-area-inset-right, 0px))
+        calc(8px + env(safe-area-inset-bottom, 0px))
+        max(7px, env(safe-area-inset-left, 0px));
+      display: grid;
+      grid-template-columns: var(--phone-side-w) minmax(0, 1fr) var(--phone-side-w);
+      grid-template-rows: auto minmax(0, 1fr) auto;
+      column-gap: 3px;
+      row-gap: 7px;
+      min-height: 0;
+      overflow: visible;
+    }
+    .table-oval {
+      grid-row: 1 / 3;
+      grid-column: 1 / -1;
+      inset: 0;
+      border-radius: clamp(56px, 19vw, 110px);
+      border-width: 5px;
+      background:
+        radial-gradient(ellipse at 50% 43%, var(--felt-center), var(--felt-mid) 70%, var(--felt-edge) 115%) padding-box,
+        linear-gradient(135deg, #ae8048, var(--wood-1) 25%, var(--wood-2) 75%, #8a5b32) border-box;
+      box-shadow: 0 8px 20px rgba(0,0,0,.29),
+        inset 0 0 0 1px rgba(236,205,145,.32),
+        inset 0 0 26px rgba(0,0,0,.22);
+    }
+    .table-oval::before {
+      content: "";
+      position: absolute;
+      inset: 6px;
+      border: 1px solid rgba(235,220,184,.12);
+      border-radius: inherit;
+      pointer-events: none;
+    }
+
+    .seat-north { padding-top: 11px; gap: 3px; }
+    .player-badge {
+      border-radius: 10px;
+      border-width: 1px;
+      padding: 5px 7px;
+      gap: 5px;
+      background: var(--glass);
+      box-shadow: 0 3px 8px rgba(0,0,0,.16);
+    }
+    .player-badge.active-turn {
+      animation: none; transform: none;
+      border-color: var(--gold);
+      box-shadow: 0 0 0 2px rgba(245,158,11,.18), 0 3px 8px rgba(0,0,0,.2);
+    }
+    .avatar { width: 24px; height: 24px; font-size: 11px; }
+    .p-info { line-height: 1.25; }
+    .p-name { font-size: 11px; max-width: 124px; }
+    .p-meta { font-size: 9px; }
+    .role-chip { font-size: 9px; padding: 1px 4px; }
+    .opp-cards { height: 25px; }
+    .mini-back { width: 17px; height: 24px; margin-left: -7px; border-width: 1px; }
+    .mini-back:first-child { margin-left: 0; }
+
+    .seat-west, .seat-east { gap: 5px; align-self: center; overflow: visible; }
+    .seat-west { margin-left: 4px; }
+    .seat-east { margin-right: 4px; }
+    .seat-west .player-badge, .seat-east .player-badge {
+      width: 100%;
+      max-width: 100%;
+      min-height: 0;
+      padding: 5px 2px;
+      gap: 3px;
+      flex-direction: column;
+      border-radius: 10px;
+      text-align: center;
+    }
+    .seat-west .p-info, .seat-east .p-info { width: 100%; min-width: 0; }
+    .seat-west .p-name, .seat-east .p-name {
+      max-width: 100%; width: 100%;
+      font-size: 10.5px;
+      line-height: 1.25;
+      white-space: normal;
+      overflow: visible;
+      text-overflow: clip;
+      overflow-wrap: anywhere;
+    }
+    .seat-west .p-meta, .seat-east .p-meta {
+      font-size: 8.5px; white-space: normal; text-align: center;
+    }
+    .opp-cards.vertical { width: 100%; }
+    .opp-cards.vertical .mini-back { width: 25px; height: 18px; margin-top: -11px; }
+    .opp-cards.vertical .mini-back:first-child { margin-top: 0; }
+
+    /* A real four-direction play zone with separate trump and turn rows. */
+    .center-zone {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto minmax(0, 1fr) auto;
+      /* Override the old flexbox centering: the grid track must fill the
+         available width rather than shrink to the trump pill. */
+      justify-content: stretch;
+      justify-items: center;
+      align-items: center;
+      width: 100%;
+      min-width: 0;
+      min-height: 0;
+      gap: 5px;
+      padding-bottom: 9px;
+    }
+    .trump-floating {
+      position: relative;
+      top: auto; left: auto; transform: none;
+      min-width: 0; max-width: 100%;
+      gap: 4px;
+      justify-content: center;
+      flex-wrap: wrap;
+      white-space: normal;
+      line-height: 1.25;
+      padding: 5px 7px;
+      border-radius: 9px;
+      font-size: 10.5px;
+      box-shadow: 0 2px 8px rgba(0,0,0,.2);
+    }
+    #trumpDisplay { display: inline-flex; align-items: center; gap: 4px; }
+    .trump-symbol { width: 19px; height: 19px; font-size: 14px; }
+    .bonus-chip { font-size: 9px; padding: 2px 5px; }
+    .trick-arena {
+      width: 100%;
+      max-width: 256px;
+      height: 100%;
+      max-height: clamp(200px, 32vh, 252px);
+      max-height: clamp(200px, 32dvh, 252px);
+      min-height: 0;
+      container-type: size;
+      container-name: phone-trick;
+    }
+    .trick-slot.north { top: 0; }
+    .trick-slot.south { bottom: 0; }
+    .trick-slot.west { left: 0; }
+    .trick-slot.east { right: 0; }
+    .trick-arena .card.trick-card {
+      --phone-played-h: clamp(64px, 22vw, 90px);
+      height: var(--phone-played-h);
+      width: calc(var(--phone-played-h) * .704);
+      padding: 3px;
+      border-radius: 7px;
+      background: linear-gradient(145deg, #fffefb, #fffdf4 70%, #f2e9d8);
+      border: 1px solid #ded2b6;
+      box-shadow: 0 4px 12px rgba(0,0,0,.3);
+    }
+    @supports (height: 1cqh) {
+      .trick-arena .card.trick-card {
+        /* Cards fit both the height and width of the trick area. */
+        --phone-played-h: min(92px, 44cqh, calc(29cqw / .704));
+      }
+    }
+    .trick-arena .trick-card::before {
+      inset: 3px; border-radius: 4px; background: none;
+      border-color: rgba(165,124,57,.22);
+    }
+    .trick-arena .trick-card .card-corner { width: max-content; min-width: 10px; line-height: .95; }
+    .trick-arena .trick-card .card-rank { font-size: clamp(9px, calc(var(--phone-played-h) * .157), 15px); }
+    .trick-arena .trick-card .card-suit-sm { font-size: clamp(8px, calc(var(--phone-played-h) * .13), 12px); }
+    .trick-arena .trick-card .card-center-suit { font-size: clamp(17px, calc(var(--phone-played-h) * .35), 33px); }
+    .trick-arena .trick-card.ace-card .card-center-suit { font-size: clamp(22px, calc(var(--phone-played-h) * .42), 40px); }
+    .trick-arena .trick-card .court-label { display: none; }
+    .status-banner {
+      position: relative;
+      bottom: auto; left: auto; transform: none;
+      max-width: 100%;
+      padding: 4px 8px;
+      font-size: 10.5px;
+      line-height: 1.25;
+      text-align: center;
+      white-space: normal;
+      overflow: visible;
+      border-radius: 8px;
+      background: rgba(5,16,10,.65);
+    }
+
+    /* Independent player dock. All eight cards fit in one row. */
+    .seat-south {
+      grid-row: 3; grid-column: 1 / -1;
+      width: 100%;
+      min-width: 0;
+      justify-self: center;
+      justify-content: flex-start;
+      gap: 0;
+      padding: 7px 8px 0;
+      border: 1px solid rgba(230,225,194,.2);
+      border-radius: 14px;
+      background: linear-gradient(160deg, rgba(14,27,19,.93), rgba(5,15,11,.94));
+      box-shadow: 0 5px 16px rgba(0,0,0,.22);
+      overflow: visible;
+    }
+    .hand-controls-row {
+      display: grid;
+      grid-template-areas: "player reaction" "prompt prompt";
+      grid-template-columns: minmax(0, 1fr) 40px;
+      align-items: center;
+      gap: 3px 8px;
+      padding: 0;
+      position: relative;
+      width: 100%;
+    }
+    .hand-controls-row > .player-badge {
+      grid-area: player;
+      max-width: 100%;
+      justify-self: start;
+      min-width: 0;
+    }
+    .hand-controls-row .p-name { max-width: 140px; }
+    .turn-prompt-pill {
+      grid-area: prompt;
+      justify-self: center;
+      max-width: 100%;
+      padding: 4px 10px;
+      text-align: center;
+      white-space: normal;
+      border-radius: 8px;
+      font-size: 11px;
+      line-height: 1.3;
+    }
+    .hand-controls-row .mobile-react-toggle {
+      display: grid;
+      grid-area: reaction;
+      place-items: center;
+      width: 40px;
+      height: 40px;
+      min-width: 40px;
+      padding: 0;
+      font-size: 20px;
+      justify-self: end;
+    }
+    .hand-controls-row .react-bar {
+      display: none;
+      position: absolute;
+      right: 0;
+      bottom: calc(100% + 6px);
+      z-index: 25;
+      border-radius: 10px;
+      background: #10251a;
+      border: 1px solid rgba(237,205,130,.38);
+      box-shadow: 0 8px 20px rgba(0,0,0,.4);
+      padding: 4px;
+      gap: 2px;
+    }
+    .hand-controls-row.mobile-reactions-open .react-bar { display: flex; }
+    .hand-controls-row .react-btn {
+      width: 42px;
+      height: 42px;
+      font-size: 19px;
+      padding: 0;
+    }
+
+    .hand-tray {
+      width: 100%;
+      min-height: 0;
+      padding: 20px 0 9px;
+      overflow: visible;
+      justify-content: center;
+      align-items: flex-end;
+    }
+    .hand-cards {
+      width: max-content;
+      max-width: 100%;
+      margin: 0 auto;
+      padding: 0;
+      justify-content: center;
+    }
+    .hand-cards .card {
+      width: var(--phone-hand-w);
+      height: var(--phone-hand-h);
+      padding: 3px;
+      margin-left: calc(0px - var(--phone-hand-overlap));
+      border-radius: 7px;
+      transform: none;
+      transform-origin: center bottom;
+    }
+    .hand-cards .card:first-child { margin-left: 0; }
+    .hand-cards .card.disabled {
+      filter: brightness(.75) saturate(.86);
+      transform: translateY(2px);
+    }
+    .hand-cards .card.playable:hover {
+      transform: translateY(-10px);
+      box-shadow: 0 7px 16px rgba(0,0,0,.35), 0 0 0 2px var(--gold);
+    }
+    .hand-cards .card.selected-lift {
+      transform: translateY(-15px) scale(1.025) !important;
+      box-shadow: 0 8px 20px rgba(0,0,0,.37), 0 0 0 2px var(--gold) !important;
+    }
+    .hand-cards .card::before { inset: 3px; border-radius: 5px; }
+    .hand-cards .card-corner { width: max-content; min-width: 12px; line-height: .95; }
+    .hand-cards .card-rank { font-size: clamp(11px, 3.15vw, 15px); }
+    .hand-cards .card-suit-sm { font-size: clamp(9px, 2.7vw, 12px); }
+    .hand-cards .card-center-suit { font-size: clamp(23px, 6.5vw, 33px); }
+    .hand-cards .card.ace-card .card-center-suit { font-size: clamp(28px, 8vw, 40px); }
+    .hand-cards .card .court-label { display: none; }
+    .hand-cards .card.is-trump-card::after { top: 3px; right: 4px; font-size: 9px; }
+    .icon-btn:focus-visible, .react-btn:focus-visible {
+      outline: 2px solid var(--gold-light); outline-offset: 2px;
+    }
+  }
+
+  @media (max-width: 640px) and (max-height: 620px) and (orientation: portrait) {
+    .app-shell {
+      --phone-hand-w: clamp(43px, 14.9vw, 61px);
+    }
+    .topbar { min-height: 49px; padding-top: calc(4px + env(safe-area-inset-top, 0px)); padding-bottom: 4px; }
+    .table-stage { padding-top: 5px; row-gap: 5px; }
+    .seat-north { padding-top: 8px; gap: 2px; }
+    .player-badge { padding: 4px 6px; }
+    .avatar { width: 21px; height: 21px; }
+    .opp-cards { height: 21px; }
+    .mini-back { width: 15px; height: 21px; }
+    .trump-floating { padding: 3px 5px; font-size: 10px; }
+    .center-zone { gap: 4px; padding-bottom: 6px; }
+    .seat-south { padding-top: 4px; }
+    .hand-controls-row .mobile-react-toggle { width: 35px; height: 35px; min-width: 35px; }
+    .turn-prompt-pill { font-size: 10px; padding: 3px 7px; }
+    .hand-tray { padding-top: 17px; padding-bottom: 7px; }
+  }
+
+  @media (max-width: 640px) and (orientation: portrait) and (hover: none) {
+    .hand-cards .card.playable:not(.selected-lift):hover { transform: none; }
+  }
+
+  /* =========================================================
+     OMI UI V2.5 — foldable, tablet and smart-display viewports.
+     Responsive by available viewport, not device/user-agent names.
+     ========================================================= */
+
+  /* Wider folded/unfolded portrait displays (e.g. dual-screen browsers). */
+  @media (min-width: 481px) and (max-width: 640px) and (orientation: portrait) {
+    .app-shell {
+      --phone-hand-w: clamp(64px, 14vw, 82px);
+      --phone-side-w: clamp(76px, 17vw, 104px);
+    }
+    .table-stage { max-height: min(880px, calc(100vw * 1.8)); }
+    .brand-title { font-size: 15px; }
+    .brand-badge { width: 38px; height: 38px; }
+    .score-pill { font-size: 12px; }
+    .score-num { font-size: 16px; }
+    .tricks-mini { font-size: 10px; }
+    .seat-west .player-badge, .seat-east .player-badge { padding: 6px 4px; }
+    .avatar { width: 28px; height: 28px; font-size: 13px; }
+    .p-name { font-size: 13px; }
+    .p-meta { font-size: 10px; }
+    .seat-west .p-name, .seat-east .p-name { font-size: 12px; }
+    .seat-west .p-meta, .seat-east .p-meta { font-size: 10px; }
+    .trump-floating { font-size: 12px; padding: 5px 10px; }
+    .trick-arena { max-width: 322px; max-height: 255px; }
+    .trick-arena .card.trick-card { --phone-played-h: clamp(76px, 18vw, 105px); }
+    @supports (height: 1cqh) {
+      .trick-arena .card.trick-card { --phone-played-h: min(110px, 44cqh, calc(29cqw / .704)); }
+    }
+    .hand-tray { padding-top: 22px; }
+    .turn-prompt-pill, .status-banner { font-size: 12px; }
+  }
+
+  /* Shared table layout for unfolded foldables and mid-to-large tablets. */
+  @media (min-width: 641px) and (orientation: portrait),
+         (min-width: 641px) and (max-width: 1023px) and (min-height: 480px) and (orientation: landscape) {
+    .app-shell {
+      --tab-hand-h: clamp(94px, min(15.2vw, 16vh), 144px);
+      --tab-seat-w: clamp(104px, 17.5vw, 180px);
+      background: radial-gradient(ellipse at 50% 45%, var(--felt-mid), var(--felt-edge) 83%);
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: nowrap;
+      min-height: 62px;
+      gap: 12px;
+      padding: calc(7px + env(safe-area-inset-top, 0px))
+        max(15px, env(safe-area-inset-right, 0px)) 7px
+        max(15px, env(safe-area-inset-left, 0px));
+      background: rgba(5,15,11,.95);
+      border-bottom: 1px solid rgba(245,202,126,.22);
+    }
+    .brand { min-width: 0; gap: 8px; }
+    .brand-badge { width: 40px; height: 40px; font-size: 21px; border-radius: 11px; }
+    .brand-text { min-width: 0; }
+    .brand-title { display: block; font-size: 16px; line-height: 1.25; }
+    .brand-sub {
+      display: block; font-size: 10.5px; line-height: 1.3;
+      max-width: 148px; overflow: hidden; text-overflow: ellipsis;
+    }
+    .scoreboard-wrap { flex: 0 0 auto; margin: 0; gap: 4px; }
+    .scoreboard { padding: 5px 10px; gap: 7px; border-radius: 11px; }
+    .score-pill { font-size: 12px; gap: 4px; }
+    .score-num { font-size: 16px; font-variant-numeric: tabular-nums; }
+    .tricks-mini { display: inline-block; font-size: 10px; padding: 2px 6px; }
+    .token-strip { display: flex; }
+    .top-actions { display: flex; width: auto; gap: 5px; flex-shrink: 0; }
+    .top-actions .icon-btn { height: 42px; min-width: 39px; width: auto; font-size: 15px; padding: 0 7px; }
+
+    .table-stage {
+      flex: 1 1 auto;
+      width: min(calc(100% - 24px), 1160px);
+      max-width: none;
+      max-height: min(1280px, calc(100vw * 1.28));
+      margin: auto;
+      padding: 12px max(0px, env(safe-area-inset-right, 0px))
+        calc(12px + env(safe-area-inset-bottom, 0px))
+        max(0px, env(safe-area-inset-left, 0px));
+      min-height: 0;
+      grid-template-columns: var(--tab-seat-w) minmax(0, 1fr) var(--tab-seat-w);
+      grid-template-rows: auto minmax(0, 1fr) auto;
+      gap: 10px 7px;
+      overflow: visible;
+    }
+    .table-oval {
+      grid-row: 1 / 3;
+      grid-column: 1 / -1;
+      inset: 0;
+      border-radius: clamp(95px, 14vw, 192px);
+      border-width: 7px;
+      background:
+        radial-gradient(ellipse at 50% 43%, var(--felt-center), var(--felt-mid) 67%, var(--felt-edge) 112%) padding-box,
+        linear-gradient(140deg, #b38549, var(--wood-1) 18%, var(--wood-2) 76%, #8e6236) border-box;
+      box-shadow: 0 10px 26px rgba(0,0,0,.29),
+        inset 0 0 0 1px rgba(237,205,145,.37), inset 0 0 36px rgba(0,0,0,.24);
+    }
+    .table-oval::before {
+      content: ""; position: absolute; inset: 8px;
+      border: 1px solid rgba(235,220,184,.14);
+      border-radius: inherit; pointer-events: none;
+    }
+
+    .seat-north { padding-top: 16px; gap: 5px; }
+    .player-badge {
+      padding: 7px 10px; gap: 7px;
+      border-radius: 12px; border-width: 1px;
+      background: var(--glass);
+      box-shadow: 0 4px 11px rgba(0,0,0,.18);
+    }
+    .avatar { width: 32px; height: 32px; font-size: 15px; }
+    .p-info { min-width: 0; line-height: 1.25; }
+    .p-name { font-size: 14px; max-width: 160px; }
+    .p-meta { font-size: 11px; }
+    .role-chip { font-size: 10px; padding: 2px 6px; }
+    .player-badge.active-turn {
+      animation: none; transform: none;
+      border-color: var(--gold);
+      box-shadow: 0 0 0 2px rgba(245,158,11,.2), 0 4px 12px rgba(0,0,0,.2);
+    }
+    .opp-cards { height: 31px; }
+    .mini-back { width: 23px; height: 31px; margin-left: -10px; }
+    .mini-back:first-child { margin-left: 0; }
+
+    .seat-west, .seat-east { gap: 7px; align-self: center; overflow: visible; }
+    .seat-west { margin-left: 9px; }
+    .seat-east { margin-right: 9px; }
+    .seat-west .player-badge, .seat-east .player-badge {
+      width: auto; min-width: 88px; max-width: 100%; min-height: 0;
+      flex-direction: column; text-align: center;
+      gap: 4px; padding: 7px;
+    }
+    .seat-west .p-info, .seat-east .p-info { width: 100%; align-items: center; }
+    .seat-west .p-name, .seat-east .p-name {
+      max-width: 100%; font-size: 13px;
+      white-space: normal; overflow: visible; overflow-wrap: anywhere; text-overflow: clip;
+    }
+    .seat-west .p-meta, .seat-east .p-meta { white-space: normal; font-size: 10.5px; }
+    .opp-cards.vertical { width: 100%; }
+    .opp-cards.vertical .mini-back { width: 31px; height: 22px; margin-top: -12px; }
+    .opp-cards.vertical .mini-back:first-child { margin-top: 0; }
+
+    .center-zone {
+      display: grid;
+      grid-template-columns: minmax(0,1fr);
+      grid-template-rows: auto minmax(0,1fr) auto;
+      justify-content: stretch;
+      justify-items: center;
+      align-items: center;
+      width: 100%;
+      min-width: 0; min-height: 0;
+      gap: 6px;
+      padding-bottom: 12px;
+    }
+    .trump-floating {
+      position: relative;
+      top: auto; left: auto; transform: none;
+      padding: 6px 11px;
+      max-width: 100%; min-width: 0;
+      border-radius: 11px;
+      gap: 5px;
+      font-size: 13px;
+      white-space: normal; flex-wrap: wrap; justify-content: center;
+    }
+    #trumpDisplay { display: inline-flex; align-items: center; gap: 5px; }
+    .trump-symbol { width: 24px; height: 24px; font-size: 17px; }
+    .bonus-chip { font-size: 10px; }
+    .trick-arena {
+      width: min(100%, 400px);
+      height: 100%;
+      max-height: clamp(236px, 33vh, 320px);
+      min-height: 0;
+      container-type: size;
+      container-name: tablet-trick;
+    }
+    .trick-slot.north { top: 0; }
+    .trick-slot.south { bottom: 0; }
+    .trick-slot.west { left: 3px; }
+    .trick-slot.east { right: 3px; }
+    .trick-arena .card.trick-card {
+      --tab-play-h: clamp(78px, 13.5vh, 126px);
+      height: var(--tab-play-h);
+      width: calc(var(--tab-play-h) * .704);
+      padding: clamp(3px, calc(var(--tab-play-h) * .04), 6px);
+      border-radius: 10px;
+      background: linear-gradient(145deg,#fffefb,#fffdf4 70%,#f2e9d8);
+      border: 1px solid #ded2b6;
+      box-shadow: 0 4px 14px rgba(0,0,0,.29);
+    }
+    @supports (height: 1cqh) {
+      .trick-arena .card.trick-card { --tab-play-h: min(138px, 44cqh, calc(29cqw / .704)); }
+    }
+    .trick-arena .trick-card .card-corner { width: max-content; min-width: 12px; line-height: .95; }
+    .trick-arena .trick-card .card-rank { font-size: clamp(10px, calc(var(--tab-play-h) * .152), 20px); }
+    .trick-arena .trick-card .card-suit-sm { font-size: clamp(9px, calc(var(--tab-play-h) * .125), 16px); }
+    .trick-arena .trick-card .card-center-suit { font-size: clamp(20px, calc(var(--tab-play-h) * .345), 46px); }
+    .trick-arena .trick-card.ace-card .card-center-suit { font-size: clamp(24px, calc(var(--tab-play-h) * .42), 54px); }
+    .trick-arena .trick-card .court-label { display: none; }
+    .trick-arena .trick-card::before { background: none; border-color: rgba(165,124,57,.22); }
+    .status-banner {
+      position: relative;
+      bottom: auto; left: auto; transform: none;
+      max-width: 100%;
+      text-align: center; line-height: 1.3;
+      font-size: 12px; padding: 4px 12px;
+      white-space: normal;
+      overflow: visible;
+      background: rgba(5,16,10,.60);
+      border-radius: 8px;
+    }
+
+    .seat-south {
+      grid-column: 1 / -1;
+      width: min(100%, 920px);
+      min-width: 0;
+      justify-self: center;
+      justify-content: flex-start;
+      gap: 0;
+      padding: 9px 13px 1px;
+      border-radius: 16px;
+      border: 1px solid rgba(230,225,194,.20);
+      background: linear-gradient(160deg,rgba(14,27,19,.91),rgba(5,15,11,.93));
+      box-shadow: 0 7px 20px rgba(0,0,0,.23);
+      overflow: visible;
+    }
+    .hand-controls-row {
+      position: relative;
+      display: flex; flex-wrap: nowrap;
+      align-items: center; justify-content: space-between;
+      min-height: 43px;
+      gap: 9px; padding: 0;
+    }
+    .hand-controls-row > .player-badge { flex: 0 1 auto; max-width: 30%; min-width: 0; }
+    .turn-prompt-pill {
+      position: static; transform: none;
+      flex: 0 1 auto; max-width: 43%;
+      padding: 5px 10px;
+      text-align: center; white-space: normal; line-height: 1.35;
+      font-size: 12px; border-radius: 8px;
+    }
+    .react-bar {
+      display: flex; flex-shrink: 0; gap: 2px;
+      padding: 3px 4px; border-radius: 10px;
+    }
+    .react-btn { width: 38px; height: 38px; padding: 0; font-size: 18px; }
+    .hand-tray {
+      width: 100%;
+      min-height: 0;
+      padding: 27px 11px 15px;
+      overflow: visible; justify-content: center;
+    }
+    .hand-cards { padding: 0; margin: 0 auto; }
+    .hand-cards .card {
+      height: var(--tab-hand-h);
+      width: calc(var(--tab-hand-h) * .704);
+      margin-left: -7px;
+      padding: clamp(4px, calc(var(--tab-hand-h) * .04), 6px);
+      border-radius: 10px;
+      transform-origin: center bottom;
+      transform: translateY(calc(var(--arc-y, 0px) * .25)) rotate(calc(var(--arc-rot, 0deg) * .35));
+    }
+    .hand-cards .card:first-child { margin-left: 0; }
+    .hand-cards .card.disabled {
+      filter: brightness(.77) saturate(.85);
+      transform: translateY(calc(var(--arc-y, 0px) * .25 + 2px)) rotate(calc(var(--arc-rot, 0deg) * .35));
+    }
+    .hand-cards .card.playable:hover { transform: translateY(-12px) scale(1.025); }
+    .hand-cards .card.selected-lift { transform: translateY(-18px) rotate(0) scale(1.035) !important; }
+    .hand-cards .card-rank { font-size: clamp(12px, calc(var(--tab-hand-h) * .15), 20px); }
+    .hand-cards .card-suit-sm { font-size: clamp(10px, calc(var(--tab-hand-h) * .125), 16px); }
+    .hand-cards .card-center-suit { font-size: clamp(25px, calc(var(--tab-hand-h) * .343), 48px); }
+    .hand-cards .card.ace-card .card-center-suit { font-size: clamp(31px, calc(var(--tab-hand-h) * .42), 58px); }
+    .hand-cards .card .court-label { display: none; }
+  }
+
+  /* Narrow unfolded foldables: retain all game controls in one header. */
+  @media (min-width: 641px) and (max-width: 760px) and (min-height: 480px) {
+    .topbar { gap: 7px; padding-left: 9px; padding-right: 9px; }
+    .brand-badge { width: 34px; height: 34px; font-size: 18px; }
+    .brand-title { font-size: 14px; }
+    .brand-sub { display: none; }
+    .scoreboard { gap: 5px; padding: 4px 7px; }
+    .score-num { font-size: 14px; }
+    .top-actions { gap: 4px; }
+    .top-actions .icon-btn { min-width: 37px; height: 39px; padding: 0 5px; }
+    .react-btn { width: 34px; height: 34px; font-size: 16px; }
+  }
+
+  /* Unfolded foldables and tablets rotated to a medium-width landscape. */
+  @media (min-width: 641px) and (max-width: 1023px) and (min-height: 480px) and (orientation: landscape) {
+    .app-shell {
+      --tab-hand-h: clamp(65px, 14vh, 104px);
+      --tab-seat-w: clamp(88px, 15vw, 145px);
+    }
+    .topbar { min-height: 49px; padding-top: calc(4px + env(safe-area-inset-top, 0px)); padding-bottom: 4px; }
+    .brand-badge { width: 32px; height: 32px; font-size: 17px; }
+    .brand-title { font-size: 14px; }
+    .brand-sub, .token-strip { display: none; }
+    .top-actions .icon-btn { height: 38px; min-width: 36px; }
+    .table-stage {
+      width: min(calc(100% - 20px),1050px);
+      max-height: none;
+      padding-top: 7px;
+      padding-bottom: calc(7px + env(safe-area-inset-bottom, 0px));
+      row-gap: 6px;
+    }
+    .table-oval { border-width: 6px; border-radius: clamp(74px, 13vw, 138px); }
+    .seat-north { padding-top: 9px; gap: 3px; }
+    .player-badge { padding: 4px 7px; gap: 5px; }
+    .avatar { width: 25px; height: 25px; font-size: 12px; }
+    .p-name { font-size: 12px; }
+    .p-meta { font-size: 10px; }
+    .opp-cards { height: 23px; }
+    .mini-back { width: 17px; height: 23px; margin-left: -8px; }
+    .mini-back:first-child { margin-left: 0; }
+    .seat-west .player-badge,.seat-east .player-badge { min-width: min(84px,100%); padding: 4px 5px; gap: 2px; }
+    .seat-west .p-name,.seat-east .p-name { font-size: 11px; }
+    .seat-west .p-meta,.seat-east .p-meta { font-size: 9px; }
+    .opp-cards.vertical .mini-back { width: 24px; height: 17px; margin-top: -10px; }
+    .opp-cards.vertical .mini-back:first-child { margin-top: 0; }
+    .center-zone { gap: 3px; padding-bottom: 6px; }
+    .trump-floating { font-size: 10.5px; padding: 3px 7px; gap: 4px; }
+    .trump-symbol { height: 18px; width: 18px; font-size: 13px; }
+    .trick-arena { max-height: 225px; max-width: 318px; }
+    .trick-arena .card.trick-card { --tab-play-h: clamp(62px, 12vh, 98px); }
+    @supports (height: 1cqh) {
+      .trick-arena .card.trick-card { --tab-play-h: min(98px, 44cqh, calc(29cqw / .704)); }
+    }
+    .status-banner { font-size: 10px; padding: 3px 8px; }
+    .seat-south { padding: 4px 12px 1px; width: min(100%,780px); }
+    .hand-controls-row { min-height: 35px; gap: 6px; }
+    .turn-prompt-pill { font-size: 10.5px; padding: 3px 7px; }
+    .react-btn { width: 28px; height: 28px; font-size: 14px; }
+    .hand-tray { padding: 20px 8px 8px; }
+    .hand-cards .card.selected-lift { transform: translateY(-13px) scale(1.035) !important; }
+  }
+
+  /* Wide, short foldables (including their folded landscape viewport).
+     Preserve the original one-row toolbar while freeing vertical space. */
+  @media (min-width: 641px) and (max-width: 1023px) and (max-height: 479px) and (orientation: landscape) {
+    .app-shell { --short-hand-h: clamp(47px, 15vh, 65px); }
+    .topbar {
+      display: flex; flex-wrap: nowrap; gap: 5px; min-height: 34px;
+      padding: calc(3px + env(safe-area-inset-top,0px)) 7px 3px;
+    }
+    .brand-badge { width: 26px; height: 26px; font-size: 13px; }
+    .brand-title { display: block; font-size: 12px; }
+    .brand-sub, .tricks-mini, .token-strip { display: none; }
+    .scoreboard-wrap { margin-left: auto; }
+    .top-actions { display: flex; width: auto; gap: 3px; }
+    .top-actions .icon-btn { width: auto; height: 30px; min-width: 31px; padding: 0 4px; font-size: 11px; }
+    .table-stage {
+      width: calc(100% - 12px); max-width: 100%; padding: 3px 0 calc(4px + env(safe-area-inset-bottom,0px));
+      grid-template-columns: clamp(57px, 10vw, 86px) minmax(0,1fr) clamp(57px, 10vw, 86px);
+      grid-template-rows: auto minmax(0,1fr) auto; gap: 3px;
+      overflow: visible;
+    }
+    .table-oval {
+      grid-row: 1 / 3; grid-column: 1 / -1; inset: 0;
+      border-radius: clamp(45px, 10vw, 126px); border-width: 5px;
+    }
+    .seat-north { padding-top: 4px; gap: 1px; }
+    .seat-west, .seat-east { overflow: visible; align-self: center; gap: 3px; }
+    .seat-west .player-badge,.seat-east .player-badge {
+      max-width: 100%; min-height: 0; padding: 3px;
+      flex-direction: column; text-align: center; border-radius: 9px;
+    }
+    .seat-west .p-name,.seat-east .p-name {
+      max-width: 100%; font-size: 9px;
+      white-space: normal; text-overflow: clip; overflow-wrap: anywhere;
+    }
+    .center-zone {
+      display: grid; grid-template-columns: minmax(0,1fr);
+      grid-template-rows: auto minmax(0,1fr) auto;
+      justify-content: stretch; justify-items: center; align-items: center;
+      min-height: 0; gap: 2px; padding-bottom: 3px;
+    }
+    .trump-floating,.status-banner { position: relative; inset: auto; transform: none; }
+    .trump-floating { font-size: 9px; padding: 2px 6px; }
+    #trumpDisplay { display: inline-flex; align-items: center; gap: 3px; }
+    .status-banner { font-size: 8.5px; padding: 2px 6px; }
+    .trick-arena {
+      width: min(100%,240px); height: 100%; max-height: 152px; min-height: 0;
+      container-type: size;
+    }
+    .trick-slot.north { top: 0; } .trick-slot.south { bottom: 0; }
+    .trick-slot.west { left: 2px; } .trick-slot.east { right: 2px; }
+    .trick-arena .card.trick-card { --short-play-h: 49px; height: var(--short-play-h); width: calc(var(--short-play-h)*.704); padding: 2px; border-radius: 6px; }
+    @supports (height: 1cqh) {
+      .trick-arena .card.trick-card { --short-play-h: min(64px,44cqh,calc(29cqw / .704)); }
+    }
+    .trick-arena .card-rank { font-size: clamp(8px,calc(var(--short-play-h)*.15),11px); }
+    .trick-arena .card-suit-sm { font-size: clamp(7px,calc(var(--short-play-h)*.125),9px); }
+    .trick-arena .card-center-suit { font-size: clamp(15px,calc(var(--short-play-h)*.34),22px); }
+    .trick-arena .ace-card .card-center-suit { font-size: clamp(18px,calc(var(--short-play-h)*.4),26px); }
+    .trick-arena .court-label { display: none; }
+    .seat-south {
+      width: min(100%,686px); justify-self: center; padding: 3px 9px 0;
+      background: rgba(5,16,11,.87); border: 1px solid rgba(230,225,194,.19); border-radius: 10px;
+      gap: 0; overflow: visible;
+    }
+    .hand-controls-row { justify-content: space-between; flex-wrap: nowrap; gap: 5px; }
+    .hand-controls-row > .player-badge { max-width: 34%; }
+    .turn-prompt-pill { max-width: 45%; font-size: 8.5px; padding: 2px 5px; }
+    .hand-tray { min-height: 0; padding: 8px 0 5px; overflow: visible; justify-content: center; }
+    .hand-cards { padding: 0; margin: 0 auto; }
+    .hand-cards .card {
+      height: var(--short-hand-h); width: calc(var(--short-hand-h)*.704);
+      margin-left: -5px; transform: none; padding: 2px;
+    }
+    .hand-cards .card:first-child { margin-left: 0; }
+    .hand-cards .card.disabled { transform: none; }
+    .hand-cards .card.playable:hover { transform: translateY(-5px); }
+    .hand-cards .card.selected-lift { transform: translateY(-7px) scale(1.02) !important; }
+    .hand-cards .court-label { display: none; }
+  }
+
+  /* Smart displays and similarly sized landscape monitors/tablets.
+     No device fingerprinting: equivalent viewport sizes use the same UI. */
+  @media (min-width: 1024px) and (max-width: 1280px) and (min-height: 540px) and (max-height: 900px) and (orientation: landscape) {
+    .topbar { gap: 10px; padding-left: 17px; padding-right: 17px; }
+    .top-actions { gap: 5px; }
+    .top-actions .icon-btn { min-width: 44px; height: 42px; }
+    .table-stage { width: min(calc(100% - 30px), 1220px); }
+    .center-zone {
+      grid-template-columns: minmax(0,1fr);
+      justify-content: stretch;
+    }
+    .trick-arena { width: min(100%, 350px); max-height: 265px; }
+    .react-btn { width: 35px; height: 35px; }
+    .status-banner { font-size: 11.5px; }
+  }
+
+  @media (min-width: 1024px) and (max-width: 1280px) and (min-height: 540px) and (max-height: 690px) and (orientation: landscape) {
+    .app-shell { --v2-hand-h: clamp(74px, 13.7vh, 98px); }
+    .top-actions .icon-btn { min-width: 40px; height: 37px; }
+    .react-btn { width: 31px; height: 31px; }
+    .hand-tray { padding-top: 24px; padding-bottom: 11px; }
+  }
+
+  @media (min-width: 641px) and (hover: none) and (pointer: coarse) {
+    .hand-cards .card.playable:not(.selected-lift):hover { transform: none; }
+  }
+
+  /* OMI UI V2.6 — final portrait polish based on the device previews. */
+  @media (min-width: 350px) and (max-width: 480px) and (orientation: portrait) {
+    .app-shell {
+      /* Give the side names extra room without crowding the played cards. */
+      --phone-side-w: clamp(58px, 18.5vw, 78px);
+    }
+    .seat-west .p-name, .seat-east .p-name {
+      font-size: clamp(9.25px, 2.5vw, 10.5px);
+      line-height: 1.3;
+    }
+  }
+  @media (min-width: 350px) and (max-width: 480px) and (min-height: 800px) and (orientation: portrait) {
+    .table-stage {
+      /* Use more of a tall folded screen without stretching beyond a cap. */
+      max-height: min(900px, calc(100vw * 2.10));
+    }
+  }
+
+  /* Omi UI V2.7 — accessible pause/resume and last-trick shortcuts. */
+  .mobile-play-shortcuts { display: none; }
+  #btnPause[aria-pressed="true"], #btnMobilePause[aria-pressed="true"] {
+    border-color: var(--gold); background: rgba(245,158,11,.20); color: var(--gold-light);
+  }
+  .app-shell.is-paused .status-banner {
+    font-weight: 800; color: #1c1917; background: #fde68a;
+    border: 1px solid #f59e0b;
+  }
+  .app-shell.is-paused .trick-slot .card,
+  .app-shell.is-paused .player-badge.active-turn { animation-play-state: paused !important; }
+
+  #lastTrickModal { z-index: 60; }
+  #lastTrickModal .modal { max-width: 420px; }
+  #lastTrickModal .last-trick-grid {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 9px;
+  }
+  #lastTrickModal .lt-item {
+    --last-h: clamp(78px, 24vw, 102px);
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: center;
+    padding: 10px 6px;
+    gap: 7px;
+    min-width: 0;
+    text-align: center;
+  }
+  #lastTrickModal .lt-item .card {
+    width: calc(var(--last-h) * .704);
+    height: var(--last-h);
+    padding: 4px;
+  }
+  #lastTrickModal .card-rank { font-size: clamp(11px,calc(var(--last-h)*.15),15px); }
+  #lastTrickModal .card-suit-sm { font-size: clamp(10px,calc(var(--last-h)*.12),13px); }
+  #lastTrickModal .card-center-suit { font-size: clamp(25px,calc(var(--last-h)*.35),36px); }
+  #lastTrickModal .ace-card .card-center-suit { font-size: clamp(31px,calc(var(--last-h)*.42),43px); }
+  #lastTrickModal .court-label { display: none; }
+  #lastTrickModal .lt-info { width: 100%; text-align: center; }
+  #lastTrickModal .lt-name {
+    font-size: 12px; white-space: normal; overflow-wrap: anywhere; text-overflow: clip;
+  }
+
+  @media (max-width: 640px) and (orientation: portrait) {
+    .topbar .top-actions #btnPause, .topbar .top-actions #btnLastTrick { display: none; }
+    .hand-controls-row {
+      grid-template-areas: "player shortcuts reaction" "prompt prompt prompt";
+      grid-template-columns: minmax(0,1fr) auto 40px;
+      column-gap: 5px;
+    }
+    .hand-controls-row .mobile-play-shortcuts {
+      display: flex; grid-area: shortcuts; align-items: center; gap: 4px;
+      justify-self: end;
+    }
+    .mobile-play-shortcuts .icon-btn {
+      width: 44px; min-width: 44px; height: 40px;
+      display: inline-flex; flex-direction: column; justify-content: center;
+      gap: 2px; padding: 2px; line-height: 1;
+      font-size: 17px;
+    }
+    .mobile-play-shortcuts .shortcut-label {
+      font-size: 9px; font-weight: 700; line-height: 1;
+      color: var(--text-muted);
+    }
+    .hand-controls-row > .player-badge { max-width: 100%; min-width: 0; }
+    .hand-controls-row .p-name { max-width: 100%; }
+    .hand-controls-row .player-badge .p-meta { font-size: 8.5px; }
+  }
+  @media (max-width: 640px) and (max-height: 620px) and (orientation: portrait) {
+    .mobile-play-shortcuts .icon-btn { height: 35px; }
+  }
+
+  /* =========================================================
+     OMI V3.0 — Professional main menu / mode selection.
+     Game board and in-game layout are unchanged.
+     ========================================================= */
+  #setupModal .menu-shell {
+    max-height: min(92vh, 860px);
+    max-height: min(92dvh, 860px);
+    overflow-y: auto; overflow-x: hidden;
+    border: 1px solid rgba(236,202,125,.32);
+    background: linear-gradient(155deg, #142e21 0%, #0a1c13 58%, #07150e 100%);
+    box-shadow: 0 25px 75px rgba(0,0,0,.56);
+  }
+  #setupModal .menu-shell.home-mode {
+    width: min(100%,940px);
+    max-width: 940px;
+    padding: 22px;
+    border-radius: 22px;
+  }
+  #setupModal .menu-shell.config-mode {
+    max-width: 510px;
+    padding: 20px;
+    border-radius: 18px;
+  }
+  .home-menu-header {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; margin-bottom: 18px;
+  }
+  .home-identity { display: flex; align-items: center; gap: 11px; min-width: 0; }
+  .home-identity-mark {
+    height: 47px; width: 47px; flex: 0 0 auto;
+    display: grid; place-items: center;
+    font-size: 25px; line-height: 1;
+    color: #fff3cd;
+    border-radius: 13px;
+    background: linear-gradient(145deg,#e7ad45,#a06419);
+    box-shadow: inset 0 0 0 1px rgba(255,244,194,.3), 0 4px 14px rgba(0,0,0,.25);
+  }
+  .home-identity h1 { font-size: 23px; font-weight: 850; line-height: 1.2; margin: 0; color: #fff3ce; }
+  .home-identity p { font-size: 12px; color: #c3d1c8; margin-top: 4px; }
+  .home-utility-btn {
+    flex-shrink: 0;
+    display: inline-flex; align-items: center; justify-content: center;
+    gap: 6px; cursor: pointer;
+    min-height: 38px; padding: 8px 11px;
+    border-radius: 10px;
+    border: 1px solid rgba(235,219,180,.22);
+    background: rgba(255,255,255,.05); color: #f8f0db;
+    font: inherit; font-size: 11px; font-weight: 700;
+    transition: border-color .15s, background .15s;
+  }
+  .home-utility-btn:hover, .home-utility-btn:focus-visible {
+    border-color: var(--gold); background: rgba(245,158,11,.1);
+  }
+  .home-menu-main {
+    display: grid; grid-template-columns: minmax(0,1.06fr) minmax(0,1fr);
+    gap: 18px; align-items: stretch;
+  }
+
+  /* Clean suit-and-rank illustration, matching the actual game cards. */
+  .home-hero {
+    position: relative; display: flex; flex-direction: column;
+    min-height: 310px; overflow: hidden;
+    padding: 18px;
+    border-radius: 17px;
+    background: radial-gradient(ellipse at 50% 38%,var(--felt-center),var(--felt-mid) 48%,var(--felt-edge) 100%);
+    border: 1px solid rgba(231,203,145,.28);
+    box-shadow: inset 0 0 60px rgba(0,0,0,.28);
+  }
+  .home-hero::before {
+    content: ""; pointer-events: none; position: absolute;
+    inset: 13px;
+    border: 1px solid rgba(230,199,136,.27);
+    border-radius: 48% / 43%;
+  }
+  .home-hero::after {
+    content:""; pointer-events: none; position: absolute; inset: 0;
+    background: radial-gradient(rgba(255,255,255,.04) 1px,transparent 1px);
+    background-size: 10px 10px; opacity: .35;
+  }
+  .home-hero-card-fan {
+    position: relative; flex: 1; z-index: 1; min-height: 205px;
+    display: grid; place-items: center;
+  }
+  .home-art-card {
+    position: absolute;
+    width: 107px; height: 151px;
+    border: 1px solid #d8c8a6; border-radius: 10px;
+    background: linear-gradient(150deg, #fffefb,#faf7ed 72%,#e8dfc9);
+    box-shadow: 0 9px 19px rgba(0,0,0,.33);
+    color: #181917;
+    transform-origin: center 87%;
+  }
+  .home-art-card::before {
+    content: ""; position: absolute; inset: 5px;
+    border: 1px solid rgba(166,127,64,.24);
+    border-radius: 7px;
+  }
+  .home-art-card.red { color: #c5222b; }
+  .home-art-card.left { transform: translate(-60px,9px) rotate(-17deg); z-index: 1; }
+  .home-art-card.right { transform: translate(60px,9px) rotate(17deg); z-index: 2; }
+  .home-art-card.middle { transform: translate(0,-9px); z-index: 3; }
+  .home-art-corner {
+    position: absolute; top: 8px; left: 8px;
+    display: flex; flex-direction: column; align-items: center;
+    line-height: .9; font: 800 19px/1 system-ui,sans-serif;
+  }
+  .home-art-corner span { font-size: 15px; }
+  .home-art-corner.reverse { left: auto; top: auto; right: 8px; bottom: 8px; transform: rotate(180deg); }
+  .home-art-suit {
+    position: absolute; inset: 0; display: grid; place-items: center;
+    font-size: 50px; line-height: 1; font-family: Georgia,serif;
+  }
+  .home-hero-caption {
+    position: relative; z-index: 1; text-align: center;
+    color: #f3e6bf; font-size: 12px; font-weight: 650;
+    padding: 6px; line-height: 1.4;
+  }
+
+  .home-play-area {
+    display: flex; flex-direction: column; min-width: 0; gap: 10px;
+  }
+  .home-play-title {
+    font-size: 17px; color: #fff5dc; font-weight: 800;
+    line-height: 1.4; margin: 0 0 1px;
+  }
+  .home-mode-btn {
+    appearance: none;
+    display: grid; grid-template-columns: 43px minmax(0,1fr) 15px;
+    align-items: center; gap: 11px; text-align: left;
+    min-height: 72px; width: 100%; padding: 11px;
+    border-radius: 13px; border: 1px solid rgba(229,224,198,.15);
+    color: #fffaf0; background: rgba(255,255,255,.045);
+    font: inherit; cursor: pointer; transition: background .15s,border-color .15s,transform .12s;
+  }
+  .home-mode-btn:hover { background: rgba(255,255,255,.08); border-color: rgba(236,202,125,.5); }
+  .home-mode-btn:active { transform: scale(.989); }
+  .home-mode-btn:focus-visible,.home-utility-btn:focus-visible,.menu-back:focus-visible { outline: 2px solid var(--gold-light); outline-offset: 2px; }
+  .home-mode-btn.primary-mode {
+    border-color: rgba(246,193,80,.55);
+    background: linear-gradient(140deg,rgba(179,131,48,.26),rgba(245,158,11,.06));
+  }
+  .home-mode-icon {
+    width: 43px; height: 43px; border-radius: 10px;
+    display: grid; place-items: center;
+    color: #f8e4ad; background: rgba(221,169,68,.13);
+    border: 1px solid rgba(233,193,105,.19);
+    font-size: 19px; font-weight: 800; line-height: 1;
+  }
+  .home-mode-name { display: block; font-size: 14px; font-weight: 800; line-height: 1.35; }
+  .home-mode-desc {
+    display: block; font-size: 11px; color: #becfc4;
+    font-weight: 500; line-height: 1.45; margin-top: 2px;
+  }
+  .home-mode-arrow { color: #d4c49c; font-size: 22px; font-weight: 400; text-align: right; line-height: 1; }
+  .home-record {
+    margin-top: auto;
+    border-radius: 11px; border: 1px solid rgba(229,224,198,.13);
+    background: rgba(0,0,0,.18);
+    display: flex; align-items: center; flex-wrap: wrap;
+    gap: 8px 12px; padding: 10px 12px;
+  }
+  .home-record-title { font-size: 11px; font-weight: 650; color: #c4d2c8; margin-right: auto; }
+  .home-record-value { display: inline-flex; align-items: baseline; gap: 4px; font-size: 11px; font-weight: 600; color: #e4ebe6; }
+  .home-record-value strong { font-size: 16px; font-weight: 800; color: #fff5dd; font-variant-numeric: tabular-nums; }
+
+  /* The mode-specific form keeps every existing configuration input. */
+  .setup-nav {
+    display: flex; align-items: center; gap: 9px;
+    margin-bottom: 13px;
+  }
+  .menu-back {
+    width: 38px; height: 38px; display: grid; place-items: center;
+    flex-shrink: 0;
+    border-radius: 10px; border: 1px solid rgba(235,219,180,.22);
+    color: #fff5de; background: rgba(255,255,255,.055);
+    font-size: 21px; cursor: pointer;
+  }
+  .setup-nav-text { min-width: 0; }
+  .setup-nav h2 { font-size: 18px; line-height: 1.25; font-weight: 800; color: #fff3d0; margin: 0; }
+  .setup-nav p { font-size: 10.5px; color: #b7c9bd; margin-top: 3px; }
+  #setupConfigView .section-label { justify-content: flex-start; font-size: 11px; margin: 16px 0 8px; }
+  #setupConfigView .choice-btn {
+    min-height: 52px; padding: 9px 5px; border-radius: 10px;
+  }
+  #setupConfigView .choice-btn .sub { font-size: 10px; }
+  #setupConfigView .primary-btn { min-height: 44px; }
+  #setupConfigView .room-input, #setupConfigView .name-field input { min-height: 42px; }
+  #setupConfigView .stats-line { font-size: 11px; color: #b6c9bb; }
+  #setupConfigView #btnStartGame { margin-top: 16px; }
+
+  @media (max-width: 720px) {
+    #setupModal .menu-shell.home-mode { max-width: 480px; padding: 15px; border-radius: 18px; }
+    #setupModal .menu-shell.config-mode { padding: 15px; }
+    .home-menu-header { margin-bottom: 12px; gap: 8px; }
+    .home-identity { gap: 8px; }
+    .home-identity-mark { width: 39px; height: 39px; font-size: 22px; border-radius: 11px; }
+    .home-identity h1 { font-size: 19px; }
+    .home-identity p { font-size: 10px; margin-top: 2px; }
+    .home-utility-btn { min-height: 35px; font-size: 10px; padding: 6px 8px; }
+    .home-menu-main { grid-template-columns: minmax(0,1fr); gap: 12px; }
+    .home-hero { min-height: 146px; padding: 8px; border-radius: 13px; }
+    .home-hero::before { inset: 7px; }
+    .home-hero-card-fan { min-height: 112px; }
+    .home-art-card { width: 63px; height: 89px; border-radius: 7px; }
+    .home-art-card::before { inset: 3px; border-radius: 5px; }
+    .home-art-card.left { transform: translate(-36px,3px) rotate(-17deg); }
+    .home-art-card.right { transform: translate(36px,3px) rotate(17deg); }
+    .home-art-card.middle { transform: translate(0,-4px); }
+    .home-art-corner { font-size: 12px; top: 5px; left: 5px; }
+    .home-art-corner span { font-size: 10px; }
+    .home-art-corner.reverse { right: 5px; bottom: 5px; }
+    .home-art-suit { font-size: 30px; }
+    .home-hero-caption { font-size: 10px; padding: 3px; }
+    .home-play-area { gap: 7px; }
+    .home-play-title { font-size: 14px; }
+    .home-mode-btn { min-height: 59px; grid-template-columns: 34px minmax(0,1fr) 12px; gap: 8px; padding: 7px 9px; border-radius: 10px; }
+    .home-mode-icon { width: 34px; height: 34px; font-size: 16px; border-radius: 8px; }
+    .home-mode-name { font-size: 12px; }
+    .home-mode-desc { font-size: 10px; }
+    .home-mode-arrow { font-size: 19px; }
+    .home-record { padding: 8px 9px; margin-top: 3px; gap: 5px 8px; }
+    .home-record-title,.home-record-value { font-size: 10px; }
+    .home-record-value strong { font-size: 14px; }
+  }
+
+  @media (max-width: 720px) and (max-height: 610px) and (orientation: portrait) {
+    #setupModal .menu-shell.home-mode { padding: 11px; }
+    .home-menu-header { margin-bottom: 8px; }
+    .home-menu-main { gap: 8px; }
+    .home-hero { min-height: 120px; }
+    .home-hero-card-fan { min-height: 89px; }
+    .home-art-card { width: 53px; height: 75px; }
+    .home-art-card.left { transform: translate(-30px,4px) rotate(-15deg); }
+    .home-art-card.right { transform: translate(30px,4px) rotate(15deg); }
+    .home-art-suit { font-size: 25px; }
+    .home-mode-btn { min-height: 52px; }
+  }
+  @media (min-width: 561px) and (orientation: landscape) and (max-height: 580px) {
+    #setupModal .menu-shell.home-mode {
+      max-width: 730px; padding: 12px; border-radius: 15px;
+    }
+    .home-menu-header { margin-bottom: 9px; }
+    .home-identity-mark { height: 34px; width: 34px; font-size: 18px; }
+    .home-identity h1 { font-size: 17px; }
+    .home-identity p { font-size: 10px; }
+    .home-menu-main { grid-template-columns: minmax(0, .85fr) minmax(0,1fr); gap: 11px; }
+    .home-hero { min-height: 190px; padding: 10px; }
+    .home-hero-card-fan { min-height: 135px; }
+    .home-art-card { width: 76px; height: 108px; }
+    .home-art-card.left { transform: translate(-42px,5px) rotate(-15deg); }
+    .home-art-card.right { transform: translate(42px,5px) rotate(15deg); }
+    .home-art-card.middle { transform: translate(0,-6px); }
+    .home-art-suit { font-size: 38px; }
+    .home-play-area { gap: 5px; }
+    .home-play-title { font-size: 13px; }
+    .home-mode-btn { min-height: 49px; grid-template-columns: 31px minmax(0,1fr) 10px; gap: 6px; padding: 5px 7px; }
+    .home-mode-icon { height: 31px; width: 31px; font-size: 14px; }
+    .home-mode-name { font-size: 12px; }
+    .home-mode-desc,.home-record-title,.home-record-value { font-size: 9.5px; }
+    .home-record { padding: 5px 8px; }
+  }
+
+  /* OMI V3.1 — settings panel, available from the home and game screens. */
+  .home-utilities { display: flex; flex: 0 0 auto; align-items: center; gap: 7px; }
+  .home-utility-btn .utility-icon { font-size: 15px; line-height: 1; }
+  #settingsModal { z-index: 57; }
+  #settingsModal .settings-panel {
+    width: min(100%,560px);
+    max-width: 560px;
+    border-radius: 18px;
+    padding: 20px;
+    background: linear-gradient(155deg,#162e22,#0a1b13 65%,#08150e);
+    border: 1px solid rgba(236,202,125,.35);
+    box-shadow: 0 24px 65px rgba(0,0,0,.62);
+    max-height: min(92vh,850px);
+    max-height: min(92dvh,850px);
+    overflow-y: auto;
+  }
+  .settings-header {
+    display:flex; align-items:center; justify-content:space-between;
+    gap:10px; margin-bottom:15px;
+  }
+  .settings-header h2 { font-size:22px; font-weight:850; line-height:1.25; color:#fff2d0; margin:0; }
+  .settings-header p { font-size:11px; color:#b9cbbf; line-height:1.4; margin:4px 0 0; }
+  .settings-close {
+    flex:0 0 auto; width:38px; height:38px; border-radius:10px;
+    display:grid; place-items:center;
+    background:rgba(255,255,255,.055); border:1px solid rgba(229,224,198,.18);
+    color:#fff5df; font-size:22px; line-height:1; cursor:pointer;
+  }
+  .settings-section {
+    padding:13px 12px; margin-bottom:10px; border:1px solid rgba(229,224,198,.13);
+    border-radius:13px; background:rgba(255,255,255,.028);
+  }
+  .settings-section h3 { font-size:13.5px; font-weight:800; color:#f5edd8; margin:0 0 10px; }
+  .settings-themes { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+  .settings-theme-btn {
+    appearance:none; font:inherit; cursor:pointer; padding:5px; text-align:left;
+    border:1px solid rgba(229,224,198,.17);
+    border-radius:10px; background:rgba(0,0,0,.13); color:#e6eee8; min-width:0;
+  }
+  .settings-theme-btn[aria-pressed="true"] {
+    border-color:var(--gold);
+    background:rgba(245,158,11,.08);
+    box-shadow:0 0 0 1px rgba(245,158,11,.2);
+  }
+  .settings-theme-sample {
+    position:relative; display:block; width:100%; height:46px; overflow:hidden;
+    border:2px solid #98713d; border-radius:26px; box-shadow:inset 0 0 0 1px rgba(245,222,164,.22);
+  }
+  .settings-theme-sample.emerald { background:radial-gradient(ellipse at 50% 35%,#17623b,#0b3621); }
+  .settings-theme-sample.blue { background:radial-gradient(ellipse at 50% 35%,#2459a6,#18305b); }
+  .settings-theme-sample.maroon { background:radial-gradient(ellipse at 50% 35%,#97272b,#4d1012); }
+  .settings-theme-name { display:flex; align-items:center; justify-content:space-between; gap:4px; min-width:0; font-size:11px; font-weight:700; padding:5px 2px 1px; }
+  .settings-theme-check { color:#f5cd76; opacity:0; flex:0 0 auto; }
+  .settings-theme-btn[aria-pressed="true"] .settings-theme-check { opacity:1; }
+  .settings-row {
+    display:flex; align-items:center; justify-content:space-between;
+    gap:12px; min-height:36px;
+  }
+  .settings-row + .settings-row { margin-top:11px; padding-top:11px; border-top:1px solid rgba(229,224,198,.11); }
+  .settings-row-label { font-size:12.5px; font-weight:700; color:#f5f2e8; }
+  .settings-row-desc { display:block; font-size:10.5px; font-weight:500; line-height:1.4; color:#b6c8bb; margin-top:3px; }
+  .settings-toggle {
+    flex-shrink:0; min-width:62px; height:34px; cursor:pointer;
+    padding:0 9px; background:rgba(255,255,255,.055); border:1px solid rgba(229,224,198,.19);
+    color:#c3d0c6; border-radius:9px; font:inherit; font-size:11px; font-weight:800;
+  }
+  .settings-toggle[aria-pressed="true"] {
+    color:#30220b; background:#e9bb58; border-color:#f4cd7e;
+  }
+  .settings-volume-line { display:flex; align-items:center; gap:9px; margin-top:8px; }
+  .settings-volume-line input[type="range"] {
+    min-width:0; width:100%; accent-color:#e9bb58; cursor:pointer;
+  }
+  #settingsVolumeValue { font-size:12px; color:#f5e3b4; font-weight:800; min-width:36px; text-align:right; font-variant-numeric:tabular-nums; }
+  .settings-test {
+    flex-shrink:0; padding:6px 9px; border:1px solid rgba(229,224,198,.18);
+    background:rgba(255,255,255,.05); color:#fff3db; font:inherit; font-size:10px; font-weight:700;
+    border-radius:8px; cursor:pointer; min-height:34px;
+  }
+  .settings-test:disabled { opacity:.45; cursor:not-allowed; }
+  .settings-tap-options { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; }
+  .settings-tap-btn {
+    min-height:48px; display:flex; flex-direction:column; align-items:center;
+    justify-content:center; gap:3px; padding:6px 3px;
+    border:1px solid rgba(229,224,198,.17); border-radius:9px;
+    color:#e5ede7; background:rgba(0,0,0,.14);
+    font:inherit; font-size:12px; font-weight:800; cursor:pointer;
+  }
+  .settings-tap-btn small { font-size:10px; color:#b6c8bb; font-weight:500; }
+  .settings-tap-btn[aria-pressed="true"] { border-color:var(--gold); color:#ffe7ac; background:rgba(245,158,11,.12); }
+  .settings-footer { display:grid; gap:7px; }
+  .settings-footer .primary-btn,.settings-footer .secondary-btn { margin:0; min-height:41px; }
+  .settings-game-note { color:#b6c8bb; font-size:11px; line-height:1.4; text-align:center; margin-bottom:8px; }
+  .settings-confirm {
+    border:1px solid rgba(251,113,133,.42); border-radius:10px;
+    padding:10px; margin-bottom:2px; background:rgba(185,28,28,.08); color:#f6dce0;
+  }
+  .settings-confirm p { font-size:11px; line-height:1.45; margin:0 0 8px; }
+  .settings-confirm .confirm-buttons { display:flex; gap:7px; }
+  .settings-confirm button { flex:1; min-height:37px; font:inherit; font-size:11px; font-weight:750; border-radius:8px; cursor:pointer; }
+  .settings-confirm .stay-btn { border:1px solid rgba(229,224,198,.2); color:#f2f1e8; background:rgba(255,255,255,.05); }
+  .settings-confirm .end-btn { border:1px solid rgba(251,113,133,.45); color:#fff0f0; background:#8c2a36; }
+  .settings-panel button:focus-visible,.settings-panel input:focus-visible { outline:2px solid var(--gold-light); outline-offset:2px; }
+
+  /* User-controlled preference, in addition to the device's own preference. */
+  body[data-motion="reduced"] *, body[data-motion="reduced"] *::before, body[data-motion="reduced"] *::after {
+    scroll-behavior:auto !important; animation-duration:.01ms !important;
+    animation-iteration-count:1 !important; transition-duration:.01ms !important;
+  }
+  @media (max-width: 440px) {
+    .home-utilities { gap:5px; }
+    .home-utilities .home-utility-btn { min-width:35px; width:35px; padding:0; }
+    .home-utilities .utility-label { display:none; }
+    .home-identity { min-width:0; }
+    .home-identity p { overflow-wrap:anywhere; }
+    #settingsModal .settings-panel { padding:14px; border-radius:15px; }
+    .settings-header { margin-bottom:11px; }
+    .settings-header h2 { font-size:19px; }
+    .settings-section { padding:11px 9px; margin-bottom:8px; }
+    .settings-themes { gap:5px; }
+    .settings-theme-sample { height:37px; }
+    .settings-theme-name { font-size:10px; }
+    .settings-row-desc { font-size:10px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      scroll-behavior: auto !important;
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+
 </style>
 </head>
 <body data-theme="emerald">
@@ -1325,13 +3345,15 @@
       </div>
     </div>
 
-    <div class="top-actions">
-      <button class="icon-btn" id="btnLastTrick" title="පසුගිය වටය (Last Trick)" aria-label="Last Trick">⏮</button>
+    <button type="button" class="icon-btn mobile-controls-toggle" id="mobileControlsToggle" aria-label="Game controls" aria-controls="mobileGameActions" aria-expanded="false" title="ක්‍රීඩා පාලක">⋯</button>
+    <div class="top-actions" id="mobileGameActions">
+      <button type="button" class="icon-btn" id="btnPause" title="ක්‍රීඩාව නවත්වන්න (Pause)" aria-label="Pause game" aria-pressed="false">⏸</button>
+      <button type="button" class="icon-btn" id="btnLastTrick" title="අවසන් අතේ කාඩ්පත් (Last Trick)" aria-label="Last Trick" aria-haspopup="dialog">⏮</button>
       <button class="icon-btn" id="btnDoubleTap" title="Tap-to-Lift (2× Tap)" aria-label="Toggle Double Tap">1×Tap</button>
       <button class="icon-btn" id="btnTheme" title="මේසයේ වර්ණය (Theme)" aria-label="Change Theme">🎨</button>
       <button class="icon-btn" id="btnSound" title="ශබ්දය (Sound)" aria-label="Toggle Sound">🔊</button>
       <button class="icon-btn" id="btnRules" title="නීති (Rules)" aria-label="Rules">?</button>
-      <button class="icon-btn" id="btnMenu" title="මෙනුව (Menu)" aria-label="Menu">⚙</button>
+      <button type="button" class="icon-btn" id="btnMenu" title="සැකසුම් (Settings)" aria-label="Settings" aria-haspopup="dialog">⚙</button>
     </div>
   </header>
 
@@ -1380,7 +3402,7 @@
         <div class="trick-slot south" id="slot0"></div>
       </div>
 
-      <div class="status-banner" id="statusBanner">නව ක්‍රීඩාවක් ආරම්භ කරන්න</div>
+      <div class="status-banner" id="statusBanner" role="status">නව ක්‍රීඩාවක් ආරම්භ කරන්න</div>
     </section>
 
     <!-- East -->
@@ -1408,7 +3430,12 @@
           <div id="roles0"></div>
         </div>
         <div class="turn-prompt-pill hidden" id="turnPromptPill">ඔබේ වාරය!</div>
-        <div class="react-bar" aria-label="Quick Reactions">
+        <div class="mobile-play-shortcuts">
+          <button type="button" class="icon-btn" id="btnMobilePause" title="ක්‍රීඩාව නවත්වන්න (Pause)" aria-label="Pause game" aria-pressed="false"><span id="mobilePauseSymbol">⏸</span><span class="shortcut-label" id="mobilePauseLabel">Pause</span></button>
+          <button type="button" class="icon-btn" id="btnMobileLastTrick" title="අවසන් අතේ කාඩ්පත් (Last Trick)" aria-label="Last Trick" aria-haspopup="dialog"><span>⏮</span><span class="shortcut-label">Last</span></button>
+        </div>
+        <button type="button" class="icon-btn mobile-react-toggle" id="mobileReactionsToggle" aria-label="Quick reactions" aria-controls="mobileQuickReactions" aria-expanded="false" title="ප්‍රතිචාර">☺</button>
+        <div class="react-bar" id="mobileQuickReactions" aria-label="Quick Reactions">
           <button class="react-btn" data-emoji="👍" title="හොඳයි">👍</button>
           <button class="react-btn" data-emoji="😂" title="හිනාව">😂</button>
           <button class="react-btn" data-emoji="🔥" title="සුපිරි">🔥</button>
@@ -1433,13 +3460,79 @@
 <!-- Toast -->
 <div class="toast" id="toast"></div>
 
-<!-- Setup / Home Modal -->
+<!-- Main Menu and separate game configuration views -->
 <div class="overlay open" id="setupModal">
-  <div class="modal">
-    <div class="modal-header">
-      <div class="modal-logo"><span>♠</span> ඕමි (Omi) <span>♥</span></div>
-      <div class="modal-sub">තනියම AI සමඟ හෝ PC / දුරකථන 4කින් Online එකට ක්‍රීඩා කරන්න.</div>
-    </div>
+  <div class="modal menu-shell home-mode" id="menuShell" role="dialog" aria-modal="true" aria-labelledby="homeTitle">
+    <section id="homeMenuView">
+      <header class="home-menu-header">
+        <div class="home-identity">
+          <div class="home-identity-mark" aria-hidden="true">♠</div>
+          <div>
+            <h1 id="homeTitle">ඕමි (Omi)</h1>
+            <p>ශ්‍රී ලංකාවේ සම්ප්‍රදායික කාඩ් ක්‍රීඩාව</p>
+          </div>
+        </div>
+        <div class="home-utilities">
+          <button type="button" class="home-utility-btn" id="btnHomeRules" aria-label="Omi rules" title="නීති (Rules)"><span class="utility-icon">?</span><span class="utility-label">නීති</span></button>
+          <button type="button" class="home-utility-btn" id="btnHomeSettings" aria-label="Settings" title="සැකසුම් (Settings)" aria-haspopup="dialog"><span class="utility-icon">⚙</span><span class="utility-label">Settings</span></button>
+        </div>
+      </header>
+
+      <div class="home-menu-main">
+        <div class="home-hero" aria-hidden="true">
+          <div class="home-hero-card-fan">
+            <div class="home-art-card left">
+              <span class="home-art-corner">K<span>♣</span></span>
+              <span class="home-art-suit">♣</span>
+              <span class="home-art-corner reverse">K<span>♣</span></span>
+            </div>
+            <div class="home-art-card right red">
+              <span class="home-art-corner">Q<span>♦</span></span>
+              <span class="home-art-suit">♦</span>
+              <span class="home-art-corner reverse">Q<span>♦</span></span>
+            </div>
+            <div class="home-art-card middle red">
+              <span class="home-art-corner">A<span>♥</span></span>
+              <span class="home-art-suit">♥</span>
+              <span class="home-art-corner reverse">A<span>♥</span></span>
+            </div>
+          </div>
+          <div class="home-hero-caption">කාඩ්පත් 32 • ක්‍රීඩකයන් 4 • කණ්ඩායම් 2</div>
+        </div>
+        <section class="home-play-area" aria-labelledby="homePlayTitle">
+          <h2 id="homePlayTitle" class="home-play-title">ක්‍රීඩා කරමු</h2>
+          <button type="button" class="home-mode-btn primary-mode" data-home-mode="single">
+            <span class="home-mode-icon" aria-hidden="true">AI</span>
+            <span><span class="home-mode-name">තනියම · Single Player</span><span class="home-mode-desc">AI ක්‍රීඩකයන් 3 දෙනා සමඟ සෙල්ලම් කරන්න</span></span>
+            <span class="home-mode-arrow" aria-hidden="true">›</span>
+          </button>
+          <button type="button" class="home-mode-btn" data-home-mode="online">
+            <span class="home-mode-icon" aria-hidden="true">◎</span>
+            <span><span class="home-mode-name">Online Multiplayer</span><span class="home-mode-desc">Room code එකකින් මිතුරන් සමඟ එකතු වන්න</span></span>
+            <span class="home-mode-arrow" aria-hidden="true">›</span>
+          </button>
+          <button type="button" class="home-mode-btn" data-home-mode="local">
+            <span class="home-mode-icon" aria-hidden="true">↔</span>
+            <span><span class="home-mode-name">Pass &amp; Play</span><span class="home-mode-desc">එකම device එකක ක්‍රීඩකයන් 2–4 දෙනා</span></span>
+            <span class="home-mode-arrow" aria-hidden="true">›</span>
+          </button>
+          <div class="home-record" aria-label="Local single-player results">
+            <span class="home-record-title">vs AI ප්‍රතිඵල</span>
+            <span class="home-record-value">ජය <strong id="homeWins">0</strong></span>
+            <span class="home-record-value">පරාජය <strong id="homeLosses">0</strong></span>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <section id="setupConfigView" class="hidden">
+      <div class="setup-nav">
+        <button type="button" class="menu-back" id="btnSetupBack" aria-label="Back to main menu" title="මුල් මෙනුවට">‹</button>
+        <div class="setup-nav-text">
+          <h2 id="setupTitle">ක්‍රීඩාව සකසන්න (Game Setup)</h2>
+          <p id="setupModeDescription">ක්‍රීඩා කිරීමට අවශ්‍ය විකල්ප තෝරන්න</p>
+        </div>
+      </div>
 
     <div class="section-label">ක්‍රීඩා ක්‍රමය (Game Mode)</div>
     <div class="seg-grid cols-3">
@@ -1551,6 +3644,7 @@
 
     <button class="primary-btn" id="btnStartGame">ක්‍රීඩාව ආරම්භ කරන්න ▶</button>
     <div class="stats-line" id="statsLine">ජයග්‍රහණ: 0 | පරාජයන්: 0</div>
+    </section>
   </div>
 </div>
 
@@ -1585,9 +3679,9 @@
 
 <!-- Last Trick Modal -->
 <div class="overlay" id="lastTrickModal">
-  <div class="modal" style="max-width: 380px;">
+  <div class="modal" role="dialog" aria-labelledby="lastTrickTitle" aria-modal="true">
     <div class="modal-header">
-      <div class="modal-logo" style="font-size: 19px;">⏮ පසුගිය වටය (Last Trick)</div>
+      <div class="modal-logo" id="lastTrickTitle" style="font-size: 19px;">අවසන් අත (Last Trick)</div>
       <div class="modal-sub" id="lastTrickSub">අවසන් වටයේ වැටුණු කාඩ්පත් 4</div>
     </div>
     <div class="last-trick-grid" id="lastTrickGrid"></div>
@@ -1615,11 +3709,83 @@
       </div>
     </div>
     <div class="modal-sub" id="roundTotalLine" style="text-align:center; font-weight:700; color:#fff;"></div>
+    <button type="button" class="secondary-btn" id="btnRoundLastTrick">⏮ අවසන් අතේ කාඩ්පත් බලන්න (Last Trick)</button>
     <button class="primary-btn" id="btnNextRound">ඊළඟ වටය ආරම්භ කරන්න ▶</button>
     <div class="modal-sub hidden" id="guestRoundWait" style="text-align:center; margin-top:10px; color:var(--gold-light);">
       සත්කාරකයා (Host) ඊළඟ වටය ආරම්භ කරන තෙක් බලාසිටී...
     </div>
     <button class="secondary-btn hidden" id="btnBackToMenu">මුල් මෙනුවට යන්න</button>
+  </div>
+</div>
+
+<!-- Settings Panel -->
+<div class="overlay" id="settingsModal">
+  <div class="modal settings-panel" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <header class="settings-header">
+      <div>
+        <h2 id="settingsTitle">සැකසුම් (Settings)</h2>
+        <p>වෙනස්කම් මෙම browser එකේ ස්වයංක්‍රීයව save වේ</p>
+      </div>
+      <button type="button" class="settings-close" id="btnSettingsClose" aria-label="Close settings">×</button>
+    </header>
+    <section class="settings-section" aria-labelledby="settingsThemeTitle">
+      <h3 id="settingsThemeTitle">මේසයේ වර්ණය · Table Theme</h3>
+      <div class="settings-themes">
+        <button type="button" class="settings-theme-btn" data-settings-theme="emerald" aria-pressed="false" aria-label="Emerald Green">
+          <span class="settings-theme-sample emerald"></span>
+          <span class="settings-theme-name">Emerald <span class="settings-theme-check">✓</span></span>
+        </button>
+        <button type="button" class="settings-theme-btn" data-settings-theme="blue" aria-pressed="false" aria-label="Royal Blue">
+          <span class="settings-theme-sample blue"></span>
+          <span class="settings-theme-name">Royal Blue <span class="settings-theme-check">✓</span></span>
+        </button>
+        <button type="button" class="settings-theme-btn" data-settings-theme="maroon" aria-pressed="false" aria-label="Classic Maroon">
+          <span class="settings-theme-sample maroon"></span>
+          <span class="settings-theme-name">Maroon <span class="settings-theme-check">✓</span></span>
+        </button>
+      </div>
+    </section>
+
+    <section class="settings-section" aria-labelledby="settingsAudioTitle">
+      <h3 id="settingsAudioTitle">ශබ්දය · Audio</h3>
+      <div class="settings-row">
+        <div class="settings-row-label">Sound effects<span class="settings-row-desc">Cards සහ game sounds</span></div>
+        <button type="button" class="settings-toggle" id="settingsSoundToggle" aria-label="Sound effects" aria-pressed="true">ON</button>
+      </div>
+      <div class="settings-row">
+        <label class="settings-row-label" for="settingsVolume">Volume</label>
+        <button type="button" class="settings-test" id="btnTestSound">▶ Test sound</button>
+      </div>
+      <div class="settings-volume-line">
+        <input type="range" id="settingsVolume" min="0" max="100" step="5" value="100" aria-label="Sound volume">
+        <output id="settingsVolumeValue" for="settingsVolume">100%</output>
+      </div>
+    </section>
+
+    <section class="settings-section" aria-labelledby="settingsControlsTitle">
+      <h3 id="settingsControlsTitle">කාඩ්පත් පාලනය · Card Controls</h3>
+      <div class="settings-tap-options">
+        <button type="button" class="settings-tap-btn" data-settings-tap="single" aria-pressed="true">1× Tap <small>එකවර ඔබා card එක දමන්න</small></button>
+        <button type="button" class="settings-tap-btn" data-settings-tap="double" aria-pressed="false">2× Tap <small>තෝරා නැවත ඔබා දමන්න</small></button>
+      </div>
+      <div class="settings-row" style="margin-top:12px;">
+        <div class="settings-row-label">Reduced motion<span class="settings-row-desc">Animations සහ confetti අඩු කරන්න</span></div>
+        <button type="button" class="settings-toggle" id="settingsMotionToggle" aria-label="Reduced motion" aria-pressed="false">OFF</button>
+      </div>
+    </section>
+
+    <p class="settings-game-note hidden" id="settingsGameNote"></p>
+    <div class="settings-footer">
+      <div class="settings-confirm hidden" id="settingsExitConfirm">
+        <p>දැනට ක්‍රීඩා කරන game එක අවසන් කර මුල් මෙනුවට යන්නද? Save &amp; Continue තවමත් ලබා දී නැත.</p>
+        <div class="confirm-buttons">
+          <button type="button" class="stay-btn" id="btnCancelSettingsExit">නැවත ක්‍රීඩාවට</button>
+          <button type="button" class="end-btn" id="btnConfirmSettingsExit">Game එක අවසන් කරන්න</button>
+        </div>
+      </div>
+      <button type="button" class="primary-btn" id="btnSettingsDone">හරි · Done</button>
+      <button type="button" class="secondary-btn hidden" id="btnSettingsHome">⌂ මුල් මෙනුවට (Main Menu)</button>
+    </div>
   </div>
 </div>
 
@@ -1653,9 +3819,9 @@
     C: { symbol: '♣', name: 'කලාබර', en: 'Clubs', color: 'black' }
   };
   const COURT_META = {
-    K: { emblem: '👑', label: 'KING' },
-    Q: { emblem: '♛', label: 'QUEEN' },
-    J: { emblem: '⚔', label: 'JACK' }
+    K: { label: 'KING' },
+    Q: { label: 'QUEEN' },
+    J: { label: 'JACK' }
   };
   const RANKS = ['7', '8', '9', '10', 'J', 'Q', 'K', 'A'];
   const RANK_VALUE = { '7': 0, '8': 1, '9': 2, '10': 3, 'J': 4, 'Q': 5, 'K': 6, 'A': 7 };
@@ -1687,7 +3853,7 @@
 
   /* ---------- Audio (Web Audio API) ---------- */
   class SoundFX {
-    constructor() { this.ctx = null; this.muted = false; }
+    constructor() { this.ctx = null; this.muted = false; this.volume = 100; }
     unlock() {
       if (!this.ctx) {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -1696,7 +3862,7 @@
       if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
     }
     tone(freq, dur = 0.08, type = 'triangle', gainVal = 0.08, endFreq = null) {
-      if (this.muted) return;
+      if (this.muted || this.volume <= 0) return;
       this.unlock();
       if (!this.ctx) return;
       const now = this.ctx.currentTime;
@@ -1705,8 +3871,9 @@
       osc.type = type;
       osc.frequency.setValueAtTime(freq, now);
       if (endFreq !== null) osc.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), now + dur);
-      gain.gain.setValueAtTime(gainVal, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+      const scaledGain = Math.max(0.0001, gainVal * this.volume / 100);
+      gain.gain.setValueAtTime(scaledGain, now);
+      gain.gain.exponentialRampToValueAtTime(Math.min(0.001, scaledGain / 10), now + dur);
       osc.connect(gain);
       gain.connect(this.ctx.destination);
       osc.start(now);
@@ -1748,6 +3915,7 @@
   resizeConfetti();
 
   function launchConfetti(count = 80) {
+    if (state.ui.reducedMotion || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const colors = ['#f59e0b', '#fde68a', '#38bdf8', '#fb7185', '#4ade80', '#ffffff'];
     for (let i = 0; i < count; i++) {
       confettiParticles.push({
@@ -1794,7 +3962,7 @@
   function loadPrefs() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return { wins: 0, losses: 0, muted: false, name: 'ක්‍රීඩක', theme: 'emerald', doubleTap: false };
+      if (!raw) return { wins: 0, losses: 0, muted: false, name: 'ක්‍රීඩක', theme: 'emerald', doubleTap: false, volume: 100, reducedMotion: false };
       const p = JSON.parse(raw);
       return {
         wins: Number(p.wins) || 0,
@@ -1802,10 +3970,12 @@
         muted: Boolean(p.muted),
         name: typeof p.name === 'string' && p.name.trim() ? p.name.trim().slice(0, 12) : 'ක්‍රීඩක',
         theme: THEMES.includes(p.theme) ? p.theme : 'emerald',
-        doubleTap: Boolean(p.doubleTap)
+        doubleTap: Boolean(p.doubleTap),
+        volume: typeof p.volume === 'number' && Number.isFinite(p.volume) ? Math.max(0, Math.min(100, p.volume)) : 100,
+        reducedMotion: Boolean(p.reducedMotion)
       };
     } catch {
-      return { wins: 0, losses: 0, muted: false, name: 'ක්‍රීඩක', theme: 'emerald', doubleTap: false };
+      return { wins: 0, losses: 0, muted: false, name: 'ක්‍රීඩක', theme: 'emerald', doubleTap: false, volume: 100, reducedMotion: false };
     }
   }
 
@@ -1817,7 +3987,9 @@
         muted: sfx.muted,
         name: state.online.myName,
         theme: state.ui.theme,
-        doubleTap: state.ui.doubleTap
+        doubleTap: state.ui.doubleTap,
+        volume: sfx.volume,
+        reducedMotion: state.ui.reducedMotion
       }));
     } catch {}
   }
@@ -1848,12 +4020,15 @@
     lastTrickWinner: -1,
     waitingPassSeat: -1,
     activeTimers: [],
+    gameTimers: [],
+    paused: false,
     stats: { wins: prefs.wins, losses: prefs.losses },
     matchOver: false,
     roundSummary: null,
     ui: {
       theme: prefs.theme,
       doubleTap: prefs.doubleTap,
+      reducedMotion: prefs.reducedMotion,
       selectedCardId: null,
       sweeping: false
     },
@@ -1872,7 +4047,9 @@
   };
 
   sfx.muted = prefs.muted;
+  sfx.volume = prefs.volume;
   document.body.dataset.theme = state.ui.theme;
+  document.body.dataset.motion = state.ui.reducedMotion ? 'reduced' : 'full';
 
   /* ---------- DOM Refs ---------- */
   const $ = id => document.getElementById(id);
@@ -1883,7 +4060,10 @@
     tricksMini: $('tricksMini'),
     tokensRowA: $('tokensRowA'),
     tokensRowB: $('tokensRowB'),
+    btnPause: $('btnPause'),
+    btnMobilePause: $('btnMobilePause'),
     btnLastTrick: $('btnLastTrick'),
+    btnMobileLastTrick: $('btnMobileLastTrick'),
     btnDoubleTap: $('btnDoubleTap'),
     btnTheme: $('btnTheme'),
     btnSound: $('btnSound'),
@@ -1901,6 +4081,28 @@
     btnRevealTurn: $('btnRevealTurn'),
     toast: $('toast'),
     setupModal: $('setupModal'),
+    menuShell: $('menuShell'),
+    homeMenuView: $('homeMenuView'),
+    setupConfigView: $('setupConfigView'),
+    setupModeDescription: $('setupModeDescription'),
+    btnSetupBack: $('btnSetupBack'),
+    btnHomeRules: $('btnHomeRules'),
+    btnHomeSettings: $('btnHomeSettings'),
+    settingsModal: $('settingsModal'),
+    btnSettingsClose: $('btnSettingsClose'),
+    btnSettingsDone: $('btnSettingsDone'),
+    btnSettingsHome: $('btnSettingsHome'),
+    settingsGameNote: $('settingsGameNote'),
+    settingsExitConfirm: $('settingsExitConfirm'),
+    btnCancelSettingsExit: $('btnCancelSettingsExit'),
+    btnConfirmSettingsExit: $('btnConfirmSettingsExit'),
+    settingsSoundToggle: $('settingsSoundToggle'),
+    settingsVolume: $('settingsVolume'),
+    settingsVolumeValue: $('settingsVolumeValue'),
+    btnTestSound: $('btnTestSound'),
+    settingsMotionToggle: $('settingsMotionToggle'),
+    homeWins: $('homeWins'),
+    homeLosses: $('homeLosses'),
     singleOpts: $('singleOpts'),
     onlineOpts: $('onlineOpts'),
     localOpts: $('localOpts'),
@@ -1929,6 +4131,7 @@
     lastTrickGrid: $('lastTrickGrid'),
     lastTrickSub: $('lastTrickSub'),
     btnCloseLastTrick: $('btnCloseLastTrick'),
+    btnRoundLastTrick: $('btnRoundLastTrick'),
     roundModal: $('roundModal'),
     roundTitle: $('roundTitle'),
     roundSubtitle: $('roundSubtitle'),
@@ -1949,6 +4152,10 @@
   /* ---------- Helpers ---------- */
   function clearAllTimers() {
     while (state.activeTimers.length) clearTimeout(state.activeTimers.pop());
+    for (const timer of state.gameTimers) if (timer.handle !== null) clearTimeout(timer.handle);
+    state.gameTimers = [];
+    state.paused = false;
+    renderPauseUI();
   }
 
   function schedule(fn, ms) {
@@ -1958,6 +4165,81 @@
     }, ms);
     state.activeTimers.push(id);
     return id;
+  }
+
+  // Timers used only by the match engine, not networking or the lobby.
+  function armGameTimer(timer) {
+    if (state.paused || timer.handle !== null) return;
+    const delay = Math.max(0, timer.remaining);
+    timer.due = performance.now() + delay;
+    timer.handle = setTimeout(() => {
+      timer.handle = null;
+      timer.remaining = 0;
+      if (state.paused) return;
+      state.gameTimers = state.gameTimers.filter(t => t !== timer);
+      timer.fn();
+    }, delay);
+  }
+
+  function scheduleGame(fn, ms) {
+    const timer = { fn, remaining: Math.max(0, ms), due: 0, handle: null };
+    state.gameTimers.push(timer);
+    armGameTimer(timer);
+    return timer;
+  }
+
+  function pauseGameTimers() {
+    const now = performance.now();
+    for (const timer of state.gameTimers) {
+      if (timer.handle === null) continue;
+      timer.remaining = Math.max(0, timer.due - now);
+      clearTimeout(timer.handle);
+      timer.handle = null;
+    }
+  }
+
+  function resumeGameTimers() {
+    for (const timer of state.gameTimers) armGameTimer(timer);
+  }
+
+  function renderPauseUI() {
+    const guest = isOnlineGuest();
+    const paused = state.paused;
+    const resume = paused && !guest;
+    const symbol = resume ? '▶' : '⏸';
+    const label = guest && paused ? 'Paused' : resume ? 'Resume' : 'Pause';
+    const title = guest
+      ? 'Online ක්‍රීඩාව නවත්වන්නේ Host පමණයි'
+      : resume ? 'ක්‍රීඩාව නැවත අරඹන්න (Resume)' : 'ක්‍රීඩාව නවත්වන්න (Pause)';
+    el.btnPause.textContent = symbol;
+    $('mobilePauseSymbol').textContent = symbol;
+    $('mobilePauseLabel').textContent = label;
+    for (const btn of [el.btnPause, el.btnMobilePause]) {
+      btn.setAttribute('aria-pressed', String(paused));
+      btn.setAttribute('aria-label', guest ? (paused ? 'Game paused by host' : 'Pause controlled by host') : resume ? 'Resume game' : 'Pause game');
+      btn.title = title;
+    }
+    document.querySelector('.app-shell').classList.toggle('is-paused', paused);
+  }
+
+  function toggleGamePause() {
+    if (isOnlineGuest()) {
+      showToast('Online ක්‍රීඩාව Pause / Resume කළ හැක්කේ Host පමණයි', 2200);
+      return;
+    }
+    if (!['trump', 'playing', 'trickEnd'].includes(state.phase) || !state.players.length) {
+      showToast('ක්‍රීඩාවක් ආරම්භ කළ පසු Pause කරන්න', 1600);
+      return;
+    }
+    if (state.paused) {
+      state.paused = false;
+      resumeGameTimers();
+    } else {
+      state.paused = true;
+      pauseGameTimers();
+    }
+    renderTable();
+    if (isOnlineHost()) broadcastGameState();
   }
 
   let toastTimer = null;
@@ -2070,7 +4352,7 @@
     div.dataset.cardId = card.id;
 
     const centerHtml = court
-      ? `<span class="court-emblem">${court.emblem}</span><span class="card-center-suit">${meta.symbol}</span><span class="court-label">${court.label}</span>`
+      ? `<span class="card-center-suit">${meta.symbol}</span><span class="court-label">${court.label}</span>`
       : `<span class="card-center-suit">${meta.symbol}</span>`;
 
     div.innerHTML = `
@@ -2523,11 +4805,11 @@
         if (Number(s) !== seat) try { c.send({ type: 'REACT', seat, emoji: msg.emoji }); } catch {}
       });
     } else if (msg.type === 'ACTION_TRUMP') {
-      if (state.phase === 'trump' && state.caller === seat && SUITS.includes(msg.suit)) {
+      if (!state.paused && state.phase === 'trump' && state.caller === seat && SUITS.includes(msg.suit)) {
         selectTrump(msg.suit);
       }
     } else if (msg.type === 'ACTION_PLAY') {
-      if (state.phase === 'playing' && state.turn === seat && typeof msg.cardId === 'string') {
+      if (!state.paused && state.phase === 'playing' && state.turn === seat && typeof msg.cardId === 'string') {
         const card = state.players[seat].hand.find(c => c.id === msg.cardId);
         if (card) {
           const leadSuit = state.trick.length > 0 ? state.trick[0].card.suit : null;
@@ -2553,7 +4835,7 @@
       } else {
         broadcastGameState();
         if (state.phase === 'trump' && state.caller === seat) {
-          schedule(() => selectTrump(aiChooseTrump(state.players[seat].hand)), 600);
+          scheduleGame(() => selectTrump(aiChooseTrump(state.players[seat].hand)), 600);
         } else if (state.phase === 'playing' && state.turn === seat) {
           advanceTurn();
         }
@@ -2581,7 +4863,7 @@
       try {
         conn.send({
           type: 'STATE',
-          trump: state.trump, dealer: state.dealer, caller: state.caller, phase: state.phase,
+          trump: state.trump, dealer: state.dealer, caller: state.caller, phase: state.phase, paused: state.paused,
           turn: state.turn, trickLeader: state.trickLeader, trick: state.trick,
           lastCompletedTrick: state.lastCompletedTrick,
           scores: state.scores, tricksWon: state.tricksWon, bonusPot: state.bonusPot,
@@ -2625,16 +4907,21 @@
     if (msg.type === 'STATE') {
       const prevPhase = state.phase;
       const prevTrump = state.trump;
+      const prevDealer = state.dealer;
       state.online.inGame = true;
       state.mode = 'online';
       state.trump = msg.trump;
       state.dealer = msg.dealer;
       state.caller = msg.caller;
       state.phase = msg.phase;
+      state.paused = Boolean(msg.paused);
       state.turn = msg.turn;
       state.trickLeader = msg.trickLeader;
       state.trick = msg.trick || [];
       state.lastCompletedTrick = msg.lastCompletedTrick || null;
+      if (state.phase === 'trump' && (prevPhase !== 'trump' || prevDealer !== state.dealer)) {
+        el.lastTrickModal.classList.remove('open');
+      }
       state.scores = msg.scores || [0, 0];
       state.tricksWon = msg.tricksWon || [0, 0];
       state.bonusPot = msg.bonusPot || 0;
@@ -2654,7 +4941,7 @@
       if (!prevTrump && state.trump) sfx.trumpSelect();
       if (prevPhase !== 'trickEnd' && state.phase === 'trickEnd') sfx.trickWin();
 
-      if (state.phase === 'trump' && state.caller === state.online.mySeat) {
+      if (!state.paused && state.phase === 'trump' && state.caller === state.online.mySeat) {
         openTrumpModal(state.players[state.online.mySeat]);
       } else el.trumpModal.classList.remove('open');
 
@@ -2682,6 +4969,7 @@
   }
 
   function renderTopBar() {
+    renderPauseUI();
     el.scoreA.textContent = state.scores[0];
     el.scoreB.textContent = state.scores[1];
     el.tricksMini.textContent = `වටය ${state.tricksWon[0]} - ${state.tricksWon[1]}`;
@@ -2783,10 +5071,10 @@
     el.handCards.innerHTML = '';
     const viewer = state.players[viewerSeat];
     const leadSuit = state.trick.length > 0 ? state.trick[0].card.suit : null;
-    const isMyTurn = state.phase === 'playing' && state.turn === viewerSeat && viewer.isHuman && !isPassHidden;
+    const isMyTurn = !state.paused && state.phase === 'playing' && state.turn === viewerSeat && viewer.isHuman && !isPassHidden;
     const legalIds = new Set(isMyTurn ? getLegalCards(viewer.hand, leadSuit).map(c => c.id) : []);
 
-    if (!isMyTurn) state.ui.selectedCardId = null;
+    if (!isMyTurn && !state.paused) state.ui.selectedCardId = null;
 
     if (!isPassHidden) {
       const total = viewer.hand.length;
@@ -2797,7 +5085,7 @@
         const arcY = Math.abs(offset) * Math.abs(offset) * 1.4;
         const canPlay = isMyTurn && legalIds.has(card.id);
         const isDisabled = isMyTurn && !legalIds.has(card.id);
-        const isSelected = state.ui.doubleTap && state.ui.selectedCardId === card.id;
+        const isSelected = !state.paused && state.ui.doubleTap && state.ui.selectedCardId === card.id;
 
         const cEl = cardEl(card, { playable: canPlay, disabled: isDisabled, selected: isSelected });
         cEl.style.setProperty('--arc-rot', `${rot.toFixed(1)}deg`);
@@ -2805,6 +5093,7 @@
 
         if (isMyTurn) {
           cEl.addEventListener('click', () => {
+            if (state.paused) return;
             if (!canPlay) {
               sfx.error();
               showToast(`${SUIT_META[leadSuit].name} (${SUIT_META[leadSuit].symbol}) කාඩ්පතක් දැමිය යුතුයි!`);
@@ -2846,6 +5135,9 @@
         : `${cur.name} ගේ වාරය...`;
     } else if (state.phase === 'trickEnd' && state.lastTrickWinner >= 0) {
       el.statusBanner.textContent = `${state.players[state.lastTrickWinner].name} වටය දිනුවා!`;
+    }
+    if (state.paused) {
+      el.statusBanner.textContent = isOnlineGuest() ? 'Host ක්‍රීඩාව නවත්වා ඇත' : 'ක්‍රීඩාව නවතා ඇත — Paused';
     }
   }
 
@@ -2896,6 +5188,7 @@
 
   function startNewRound() {
     clearAllTimers();
+    el.lastTrickModal.classList.remove('open');
     state.dealer = nextSeat(state.dealer);
     state.caller = nextSeat(state.dealer);
     state.trump = null;
@@ -2924,7 +5217,7 @@
       } else if (state.mode === 'local' && state.humanCount > 1) {
         promptPassCurtain(caller, 'trump');
       } else openTrumpModal(caller);
-    } else schedule(() => selectTrump(aiChooseTrump(caller.hand)), 950);
+    } else scheduleGame(() => selectTrump(aiChooseTrump(caller.hand)), 950);
   }
 
   function openTrumpModal(caller) {
@@ -2935,6 +5228,7 @@
   }
 
   function selectTrump(suit) {
+    if (state.paused) return;
     if (isOnlineGuest()) {
       el.trumpModal.classList.remove('open');
       state.online.hostConn.send({ type: 'ACTION_TRUMP', suit });
@@ -2979,14 +5273,14 @@
     renderTable();
 
     if (!p.isHuman) {
-      schedule(() => playCard(p.seat, aiChooseCard(p.seat).id), state.difficulty === 'easy' ? 650 : 750);
+      scheduleGame(() => playCard(p.seat, aiChooseCard(p.seat).id), state.difficulty === 'easy' ? 650 : 750);
     } else if (state.mode === 'local' && state.humanCount > 1 && state.waitingPassSeat !== p.seat) {
       promptPassCurtain(p, 'play');
     }
   }
 
   function playCard(seat, cardId) {
-    if (state.phase !== 'playing' || state.turn !== seat) return;
+    if (state.paused || state.phase !== 'playing' || state.turn !== seat) return;
     const p = state.players[seat];
     const idx = p.hand.findIndex(c => c.id === cardId);
     if (idx === -1) return;
@@ -3016,13 +5310,13 @@
     if (isOnlineHost()) broadcastGameState(`${state.players[winnerSeat].name} වටය දිනුවා!`);
 
     // Sweep animation slightly before clearing trick
-    schedule(() => {
+    scheduleGame(() => {
       const dispWinner = (winnerSeat - getCurrentViewerSeat() + 4) % 4;
       state.ui.sweeping = true;
       el.trickArena.className = `trick-arena sweeping sweep-${dispWinner}`;
     }, 760);
 
-    schedule(() => {
+    scheduleGame(() => {
       state.ui.sweeping = false;
       state.trick = [];
       state.lastTrickWinner = -1;
@@ -3122,20 +5416,25 @@
 
   function openLastTrickModal() {
     if (!state.lastCompletedTrick || !state.lastCompletedTrick.cards.length) {
-      showToast('තවම පසුගිය වටයක් නැත', 1400);
+      showToast('තවම සම්පූර්ණ වූ අතක් නැත (No completed trick yet)', 1700);
       return;
     }
     el.lastTrickGrid.innerHTML = '';
     const wSeat = state.lastCompletedTrick.winnerSeat;
-    el.lastTrickSub.textContent = `ජයග්‍රහණය: ${state.players[wSeat]?.name || ''}`;
+    el.lastTrickSub.textContent = `අත ${state.tricksWon[0] + state.tricksWon[1]} • ජයග්‍රහණය: ${state.players[wSeat]?.name || ''}`;
     for (const item of state.lastCompletedTrick.cards) {
       const box = document.createElement('div');
       box.className = `lt-item${item.seat === wSeat ? ' winner' : ''}`;
       box.appendChild(cardEl(item.card));
       const info = document.createElement('div');
       info.className = 'lt-info';
-      const pName = state.players[item.seat]?.name || `Seat ${item.seat + 1}`;
-      info.innerHTML = `<span class="lt-name">${pName}</span><span class="lt-tag">${item.seat === wSeat ? '🏆 වටය දිනුවා' : `Team ${getTeam(item.seat) === 0 ? 'A' : 'B'}`}</span>`;
+      const name = document.createElement('span');
+      name.className = 'lt-name';
+      name.textContent = state.players[item.seat]?.name || `Seat ${item.seat + 1}`;
+      const tag = document.createElement('span');
+      tag.className = 'lt-tag';
+      tag.textContent = item.seat === wSeat ? 'ජයග්‍රාහකයා • Winner' : `Team ${getTeam(item.seat) === 0 ? 'A' : 'B'}`;
+      info.append(name, tag);
       box.appendChild(info);
       el.lastTrickGrid.appendChild(box);
     }
@@ -3144,10 +5443,41 @@
 
   function updateStatsLine() {
     el.statsLine.textContent = `ජයග්‍රහණ: ${state.stats.wins} | පරාජයන්: ${state.stats.losses}`;
+    el.homeWins.textContent = String(state.stats.wins);
+    el.homeLosses.textContent = String(state.stats.losses);
+  }
+
+  function showHomeMenu() {
+    el.homeMenuView.classList.remove('hidden');
+    el.setupConfigView.classList.add('hidden');
+    el.menuShell.classList.add('home-mode');
+    el.menuShell.classList.remove('config-mode');
+    el.menuShell.setAttribute('aria-labelledby', 'homeTitle');
+    el.menuShell.scrollTop = 0;
+    updateStatsLine();
+    el.setupModal.classList.add('open');
+  }
+
+  function openGameSetup(mode) {
+    // Keep a live room if the user is simply navigating back to Online.
+    if (state.online.active && mode !== 'online') destroyPeer();
+    switchModeUI(mode);
+    el.homeMenuView.classList.add('hidden');
+    el.setupConfigView.classList.remove('hidden');
+    el.menuShell.classList.remove('home-mode');
+    el.menuShell.classList.add('config-mode');
+    el.menuShell.setAttribute('aria-labelledby', 'setupTitle');
+    el.menuShell.scrollTop = 0;
+    el.setupModal.classList.add('open');
   }
 
   function switchModeUI(mode) {
     state.mode = mode;
+    el.setupModeDescription.textContent = {
+      single: 'Single Player • AI ක්‍රීඩකයන් 3 දෙනා',
+      online: 'Online Multiplayer • Room code එකකින් එකතු වන්න',
+      local: 'Pass & Play • එකම device එකක ක්‍රීඩකයන් 2–4'
+    }[mode] || 'ක්‍රීඩා කිරීමට අවශ්‍ය විකල්ප තෝරන්න';
     document.querySelectorAll('[data-mode]').forEach(b => b.classList.toggle('selected', b.dataset.mode === mode));
     el.singleOpts.classList.toggle('hidden', mode !== 'single');
     el.onlineOpts.classList.toggle('hidden', mode !== 'online');
@@ -3156,7 +5486,150 @@
     el.btnStartGame.classList.toggle('hidden', mode === 'online');
   }
 
+  /* ---------- Settings Panel ---------- */
+  let settingsAutoPaused = false;
+  let settingsOpenedFromGame = false;
+
+  function renderSettingsUI() {
+    document.querySelectorAll('[data-settings-theme]').forEach(btn => {
+      btn.setAttribute('aria-pressed', String(btn.dataset.settingsTheme === state.ui.theme));
+    });
+    document.querySelectorAll('[data-settings-tap]').forEach(btn => {
+      const selected = btn.dataset.settingsTap === (state.ui.doubleTap ? 'double' : 'single');
+      btn.setAttribute('aria-pressed', String(selected));
+    });
+    el.settingsSoundToggle.setAttribute('aria-pressed', String(!sfx.muted));
+    el.settingsSoundToggle.textContent = sfx.muted ? 'OFF' : 'ON';
+    el.settingsVolume.value = String(sfx.volume);
+    el.settingsVolumeValue.textContent = `${sfx.volume}%`;
+    el.btnTestSound.disabled = sfx.muted || sfx.volume <= 0;
+    el.settingsMotionToggle.setAttribute('aria-pressed', String(state.ui.reducedMotion));
+    el.settingsMotionToggle.textContent = state.ui.reducedMotion ? 'ON' : 'OFF';
+  }
+
+  function applySettingsTheme(theme) {
+    if (!THEMES.includes(theme)) return;
+    state.ui.theme = theme;
+    document.body.dataset.theme = theme;
+    savePrefs();
+    renderSettingsUI();
+  }
+
+  function applySettingsSound(enabled) {
+    sfx.muted = !enabled;
+    savePrefs();
+    renderTopBar();
+    renderSettingsUI();
+  }
+
+  function applySettingsVolume(value) {
+    const level = Number(value);
+    if (!Number.isFinite(level)) return;
+    sfx.volume = Math.max(0, Math.min(100, Math.round(level)));
+    savePrefs();
+    renderSettingsUI();
+  }
+
+  function applySettingsTap(doubleTap) {
+    state.ui.doubleTap = Boolean(doubleTap);
+    state.ui.selectedCardId = null;
+    savePrefs();
+    renderTable();
+    renderSettingsUI();
+  }
+
+  function applySettingsMotion(reduced) {
+    state.ui.reducedMotion = Boolean(reduced);
+    document.body.dataset.motion = state.ui.reducedMotion ? 'reduced' : 'full';
+    if (state.ui.reducedMotion && confettiRaf !== null) {
+      cancelAnimationFrame(confettiRaf);
+      confettiRaf = null;
+      confettiParticles = [];
+      confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+    }
+    savePrefs();
+    renderSettingsUI();
+  }
+
+  function openSettings(fromGame = false) {
+    if (el.settingsModal.classList.contains('open')) return;
+    settingsOpenedFromGame = Boolean(fromGame);
+    settingsAutoPaused = false;
+    const activeMatch = ['trump', 'playing', 'trickEnd'].includes(state.phase) && state.players.length > 0;
+    if (fromGame && activeMatch && state.mode !== 'online' && !state.paused) {
+      state.paused = true;
+      pauseGameTimers();
+      settingsAutoPaused = true;
+      renderTable();
+    }
+    el.settingsGameNote.classList.toggle('hidden', !fromGame);
+    el.settingsGameNote.textContent = state.mode === 'online'
+      ? 'Online ක්‍රීඩාව Pause නොකළහොත් දිගටම ක්‍රියාත්මක වේ.'
+      : settingsAutoPaused ? 'Settings වසා දැමූ විට ක්‍රීඩාව නැවත ක්‍රියාත්මක වේ.'
+      : state.paused ? 'ක්‍රීඩාව තවමත් Pause තත්ත්වයේ පවතී.' : '';
+    el.settingsGameNote.classList.toggle('hidden', !fromGame || !el.settingsGameNote.textContent);
+    el.btnSettingsHome.classList.toggle('hidden', !fromGame);
+    el.settingsExitConfirm.classList.add('hidden');
+    renderSettingsUI();
+    el.settingsModal.classList.add('open');
+  }
+
+  function closeSettings() {
+    if (!el.settingsModal.classList.contains('open')) return;
+    el.settingsModal.classList.remove('open');
+    el.settingsExitConfirm.classList.add('hidden');
+    if (settingsAutoPaused && state.paused) {
+      state.paused = false;
+      resumeGameTimers();
+      renderTable();
+    }
+    settingsAutoPaused = false;
+    settingsOpenedFromGame = false;
+  }
+
+  function exitSettingsToHome() {
+    if (!settingsOpenedFromGame) return;
+    // Do not resume a match that the user is explicitly ending.
+    settingsAutoPaused = false;
+    settingsOpenedFromGame = false;
+    el.settingsModal.classList.remove('open');
+    el.settingsExitConfirm.classList.add('hidden');
+    clearAllTimers();
+    el.passCurtain.classList.remove('open');
+    el.trumpModal.classList.remove('open');
+    el.roundModal.classList.remove('open');
+    el.lastTrickModal.classList.remove('open');
+    if (state.online.active) destroyPeer();
+    state.phase = 'menu';
+    showHomeMenu();
+  }
+
   /* ---------- Event Wiring ---------- */
+  document.querySelectorAll('[data-home-mode]').forEach(btn => {
+    btn.addEventListener('click', () => openGameSetup(btn.dataset.homeMode));
+  });
+  el.btnSetupBack.addEventListener('click', showHomeMenu);
+  el.btnHomeRules.addEventListener('click', () => el.rulesModal.classList.add('open'));
+  el.btnHomeSettings.addEventListener('click', () => openSettings(false));
+  el.btnSettingsClose.addEventListener('click', closeSettings);
+  el.btnSettingsDone.addEventListener('click', closeSettings);
+  el.btnSettingsHome.addEventListener('click', () => el.settingsExitConfirm.classList.remove('hidden'));
+  el.btnCancelSettingsExit.addEventListener('click', closeSettings);
+  el.btnConfirmSettingsExit.addEventListener('click', exitSettingsToHome);
+  document.querySelectorAll('[data-settings-theme]').forEach(btn => {
+    btn.addEventListener('click', () => applySettingsTheme(btn.dataset.settingsTheme));
+  });
+  document.querySelectorAll('[data-settings-tap]').forEach(btn => {
+    btn.addEventListener('click', () => applySettingsTap(btn.dataset.settingsTap === 'double'));
+  });
+  el.settingsSoundToggle.addEventListener('click', () => applySettingsSound(sfx.muted));
+  el.settingsVolume.addEventListener('input', () => applySettingsVolume(el.settingsVolume.value));
+  el.btnTestSound.addEventListener('click', () => sfx.playCard());
+  el.settingsMotionToggle.addEventListener('click', () => applySettingsMotion(!state.ui.reducedMotion));
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && el.settingsModal.classList.contains('open')) closeSettings();
+  });
+
   document.querySelectorAll('[data-mode]').forEach(btn => {
     btn.addEventListener('click', () => {
       if (state.online.active && btn.dataset.mode !== 'online') destroyPeer();
@@ -3244,11 +5717,15 @@
     clearAllTimers();
     if (state.online.active) destroyPeer();
     el.roundModal.classList.remove('open');
-    switchModeUI(state.mode === 'online' ? 'online' : 'single');
-    el.setupModal.classList.add('open');
+    state.phase = 'menu';
+    showHomeMenu();
   });
 
+  el.btnPause.addEventListener('click', toggleGamePause);
+  el.btnMobilePause.addEventListener('click', toggleGamePause);
   el.btnLastTrick.addEventListener('click', openLastTrickModal);
+  el.btnMobileLastTrick.addEventListener('click', openLastTrickModal);
+  el.btnRoundLastTrick.addEventListener('click', openLastTrickModal);
   el.btnCloseLastTrick.addEventListener('click', () => el.lastTrickModal.classList.remove('open'));
 
   el.btnDoubleTap.addEventListener('click', () => {
@@ -3276,25 +5753,74 @@
 
   el.btnRules.addEventListener('click', () => el.rulesModal.classList.add('open'));
   el.btnCloseRules.addEventListener('click', () => el.rulesModal.classList.remove('open'));
-  el.btnMenu.addEventListener('click', () => {
-    clearAllTimers();
-    el.passCurtain.classList.remove('open');
-    el.trumpModal.classList.remove('open');
-    el.roundModal.classList.remove('open');
-    el.lastTrickModal.classList.remove('open');
-    if (state.online.active) destroyPeer();
-    updateStatsLine();
-    el.setupModal.classList.add('open');
-  });
+  el.btnMenu.addEventListener('click', () => openSettings(true));
 
   const hashMatch = window.location.hash.match(/room=([A-Za-z0-9]{4,6})/);
   if (hashMatch) {
-    switchModeUI('online');
+    openGameSetup('online');
     el.inpJoinCode.value = hashMatch[1].toUpperCase();
+  } else {
+    showHomeMenu();
   }
 
   updateStatsLine();
   renderTopBar();
+})();
+</script>
+<script>
+/* Omi UI V2.3: presentation-only mobile overflow and reaction menus.
+   Existing game controls retain their original IDs and event handlers. */
+(() => {
+  const header = document.querySelector('.topbar');
+  const handControls = document.querySelector('.hand-controls-row');
+  const controlsToggle = document.getElementById('mobileControlsToggle');
+  const reactionsToggle = document.getElementById('mobileReactionsToggle');
+  const menu = document.getElementById('mobileGameActions');
+  const reactions = document.getElementById('mobileQuickReactions');
+  const mobile = window.matchMedia('(max-width: 640px) and (orientation: portrait)');
+
+  function setOpen(parent, className, toggle, open) {
+    parent.classList.toggle(className, open);
+    toggle.setAttribute('aria-expanded', String(open));
+  }
+  function closeControls() {
+    setOpen(header, 'mobile-actions-open', controlsToggle, false);
+  }
+  function closeReactions() {
+    setOpen(handControls, 'mobile-reactions-open', reactionsToggle, false);
+  }
+  controlsToggle.addEventListener('click', () => {
+    const open = mobile.matches && !header.classList.contains('mobile-actions-open');
+    closeReactions();
+    setOpen(header, 'mobile-actions-open', controlsToggle, open);
+  });
+  reactionsToggle.addEventListener('click', () => {
+    const open = mobile.matches && !handControls.classList.contains('mobile-reactions-open');
+    closeControls();
+    setOpen(handControls, 'mobile-reactions-open', reactionsToggle, open);
+  });
+  menu.addEventListener('click', e => {
+    if (mobile.matches && e.target.closest('button')) closeControls();
+  });
+  reactions.addEventListener('click', e => {
+    if (mobile.matches && e.target.closest('button')) closeReactions();
+  });
+  document.addEventListener('pointerdown', e => {
+    if (!header.contains(e.target)) closeControls();
+    if (!handControls.contains(e.target)) closeReactions();
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape') return;
+    const controlsOpen = header.classList.contains('mobile-actions-open');
+    const reactionsOpen = handControls.classList.contains('mobile-reactions-open');
+    closeControls();
+    closeReactions();
+    if (controlsOpen) controlsToggle.focus();
+    if (reactionsOpen) reactionsToggle.focus();
+  });
+  const resetMenus = () => { closeControls(); closeReactions(); };
+  if (mobile.addEventListener) mobile.addEventListener('change', resetMenus);
+  else if (mobile.addListener) mobile.addListener(resetMenus);
 })();
 </script>
 </body>
